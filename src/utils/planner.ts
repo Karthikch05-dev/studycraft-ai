@@ -2,9 +2,16 @@ import type {
   DayKind,
   PlanInput,
   PlanTemplate,
+  ResourceLink,
+  RoadmapTrack,
   StudyDay,
   StudyPlan,
 } from '../types';
+import {
+  findMatchingTrack,
+  inferResourcesForTopic,
+  moduleToResources,
+} from '../data/roadmaps';
 
 export const QUICK_TEMPLATES: PlanTemplate[] = [
   {
@@ -19,20 +26,6 @@ export const QUICK_TEMPLATES: PlanTemplate[] = [
       level: 'intermediate',
       includeRevision: true,
       goal: 'Prioritize PYQs and weak areas before mock tests.',
-    },
-  },
-  {
-    id: 'interview-prep',
-    label: 'Full-Stack & DSA Interview',
-    badge: '10 days',
-    input: {
-      exam: 'Software Engineering Interviews',
-      subjects: ['Arrays & Graphs', 'Dynamic Programming', 'System Design', 'SQL & APIs', 'JavaScript / TS'],
-      hours: 3,
-      duration: 10,
-      level: 'intermediate',
-      includeRevision: true,
-      goal: 'Timed coding rounds plus concise system-design notes.',
     },
   },
   {
@@ -70,8 +63,7 @@ export function uid(prefix = 'id'): string {
 }
 
 export function todayISO(): string {
-  const d = new Date();
-  return d.toISOString().slice(0, 10);
+  return new Date().toISOString().slice(0, 10);
 }
 
 export function formatDayDate(startDate: string, dayOffset: number): string {
@@ -81,8 +73,72 @@ export function formatDayDate(startDate: string, dayOffset: number): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' });
 }
 
-// High-craft local spaced-repetition planner (used automatically if AI backend isn't reachable)
+function sanitizeUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Instantly convert any curated Language or Career track into a full interactive StudyPlan
+export function trackToPlan(
+  track: RoadmapTrack,
+  customHours?: number,
+  customDuration?: number
+): StudyPlan {
+  const hours = customHours ?? track.defaultHours;
+  const targetLen = customDuration
+    ? Math.max(1, Math.min(90, Math.round(customDuration)))
+    : track.modules.length;
+
+  const days: StudyDay[] = [];
+  for (let i = 0; i < targetLen; i++) {
+    const mod = track.modules[i % track.modules.length];
+    const pass = Math.floor(i / track.modules.length);
+    const topic =
+      pass === 0 ? mod.topic : `${mod.topic} (Deep Practice Round ${pass + 1})`;
+    const resources = moduleToResources(mod, track);
+
+    days.push({
+      id: uid('day'),
+      day: i + 1,
+      subject: mod.subject,
+      topic,
+      kind: mod.kind,
+      hours,
+      notes: '',
+      resources,
+      tasks: mod.tasks.map((text) => ({ id: uid('task'), text, done: false })),
+    });
+  }
+
+  return {
+    id: uid('plan'),
+    exam: track.title,
+    subjects: Array.from(new Set(track.modules.map((m) => m.subject))),
+    dailyHours: hours,
+    duration: days.length,
+    level: track.level,
+    goal: track.shortDesc,
+    category: track.category,
+    source: 'curated',
+    createdAt: new Date().toISOString(),
+    startDate: todayISO(),
+    focusMinutesLogged: 0,
+    days,
+  };
+}
+
+// Smart local spaced-repetition planner (handles curated matches + custom exams with YouTube & HackerRank links!)
 export function generateLocalPlan(input: PlanInput): StudyPlan {
+  const matched = findMatchingTrack(input.exam);
+  if (matched && input.subjects.length <= 2) {
+    return trackToPlan(matched, input.hours, input.duration);
+  }
+
   const subjects =
     input.subjects.length > 0 ? input.subjects : ['Core Concepts', 'Practice'];
   const duration = Math.max(1, Math.min(90, Math.round(input.duration)));
@@ -114,23 +170,23 @@ export function generateLocalPlan(input: PlanInput): StudyPlan {
       taskTexts = [
         `Skim summary sheet & tricky formulas across ${subjects.slice(0, 3).join(', ')}`,
         'Review error log from earlier practice and mock sessions',
-        'Rest early and prepare exam checklist',
+        'Rest early and prepare final checklist',
       ];
     } else if (isFinalMock) {
       kind = 'mock';
       topic = `Full-Length ${input.exam} Mock Test`;
       taskTexts = [
         `Attempt a timed mock covering ${subjects.join(', ')}`,
-        'Analyze wrong & slow questions without checking solutions first',
-        'Write down top 5 concepts to tighten tomorrow',
+        'Analyze wrong & slow questions before checking solutions',
+        'Note top 5 concepts to tighten tomorrow',
       ];
     } else if (isCheckpointRev) {
       kind = 'revision';
       topic = `Spaced Revision Checkpoint (Days ${Math.max(1, dayNum - 4)}–${dayNum - 1})`;
       taskTexts = [
         `Active-recall summary for ${subjects.slice(0, 2).join(' & ')} without notes`,
-        'Re-attempt 5–8 previously marked tough problems',
-        'Update formula / cheat sheet with missed insights',
+        'Re-attempt 5 previously marked tough problems',
+        'Update cheat sheet with missed insights',
       ];
     } else if (isPracticeDay) {
       kind = 'practice';
@@ -138,27 +194,31 @@ export function generateLocalPlan(input: PlanInput): StudyPlan {
       const minutesDrill = Math.round(dailyHours * 60 * 0.65);
       taskTexts = [
         `Solve timed practice questions on ${subject} (${minutesDrill} min)`,
-        'Log every mistake pattern & missing concept',
-        `Short recap of key rules before wrap-up`,
+        'Log mistake patterns & missing concepts in Day Notes',
+        'Quick recap of key rules before wrap-up',
       ];
     } else {
       kind = 'learn';
       const minutesCore = Math.round(dailyHours * 60 * 0.55);
       taskTexts = [
         `${levelVerb[input.level]} in ${subject} (${minutesCore} min)`,
-        'Build concise bullet notes in your own words (no passive highlighting)',
-        'Complete 3–5 quick check questions to lock in retention',
+        'Write concise bullet notes in your own words',
+        'Complete 3–5 quick check questions to lock retention',
       ];
     }
+
+    const daySubject =
+      isFinalMock || isFinalReview || isCheckpointRev ? 'All Subjects' : subject;
 
     days.push({
       id: uid('day'),
       day: dayNum,
-      subject: isFinalMock || isFinalReview || isCheckpointRev ? 'All Subjects' : subject,
+      subject: daySubject,
       topic,
       kind,
       hours: dailyHours,
       notes: '',
+      resources: inferResourcesForTopic(input.exam, daySubject === 'All Subjects' ? input.exam : daySubject, topic, kind),
       tasks: taskTexts.map((text) => ({ id: uid('task'), text, done: false })),
     });
   }
@@ -186,6 +246,7 @@ interface RawApiDay {
   kind?: string;
   tasks?: string[];
   hours?: number;
+  resources?: { label?: string; type?: string; url?: string }[];
 }
 
 export function normalizeApiDays(
@@ -197,18 +258,44 @@ export function normalizeApiDays(
   const days: StudyDay[] = rawDays.map((item, idx) => {
     const k = String(item.kind || 'learn').toLowerCase() as DayKind;
     const kind: DayKind = validKinds.includes(k) ? k : 'learn';
-    const rawTasks = Array.isArray(item.tasks) && item.tasks.length > 0
-      ? item.tasks
-      : ['Focused study session', 'Quick active-recall summary'];
+    const subject = String(item.subject || input.subjects[idx % input.subjects.length] || 'General');
+    const topic = String(item.topic || `Day ${idx + 1} Study Focus`);
+    const rawTasks =
+      Array.isArray(item.tasks) && item.tasks.length > 0
+        ? item.tasks
+        : ['Focused study session', 'Quick active-recall summary'];
+
+    const safeResources: ResourceLink[] = [];
+    if (Array.isArray(item.resources)) {
+      for (const r of item.resources) {
+        const safe = r.url ? sanitizeUrl(r.url) : null;
+        if (!safe) continue;
+        const type =
+          r.type === 'youtube' || r.type === 'hackerrank' || r.type === 'docs'
+            ? r.type
+            : 'docs';
+        safeResources.push({
+          label: String(r.label || type),
+          type,
+          url: safe,
+        });
+      }
+    }
+
+    const resources =
+      safeResources.length > 0
+        ? safeResources
+        : inferResourcesForTopic(input.exam, subject, topic, kind);
 
     return {
       id: uid('day'),
       day: Number(item.day) || idx + 1,
-      subject: String(item.subject || input.subjects[idx % input.subjects.length] || 'General'),
-      topic: String(item.topic || `Day ${idx + 1} Study Focus`),
+      subject,
+      topic,
       kind,
       hours: Number(item.hours) || input.hours,
       notes: '',
+      resources,
       tasks: rawTasks.map((t) => ({
         id: uid('task'),
         text: String(t).trim(),
@@ -237,6 +324,12 @@ export async function generateRoadmap(
   input: PlanInput,
   idToken?: string | null
 ): Promise<StudyPlan> {
+  // Prefer rich curated roadmap when the user clearly typed a known language or career track
+  const exactTrack = findMatchingTrack(input.exam);
+  if (exactTrack && input.subjects.length === 0) {
+    return trackToPlan(exactTrack, input.hours, input.duration);
+  }
+
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (idToken) headers.Authorization = `Bearer ${idToken}`;
@@ -265,10 +358,24 @@ export async function generateRoadmap(
       }
     }
   } catch {
-    // Gracefully fall back to Smart Local Planner Engine
+    // Gracefully fall back to curated/local planner
   }
 
   return generateLocalPlan(input);
+}
+
+// Upgrade any legacy localStorage plans missing `resources`
+export function hydratePlanResources(plan: StudyPlan): StudyPlan {
+  return {
+    ...plan,
+    days: plan.days.map((d) => ({
+      ...d,
+      resources:
+        Array.isArray(d.resources) && d.resources.length > 0
+          ? d.resources
+          : inferResourcesForTopic(plan.exam, d.subject, d.topic, d.kind),
+    })),
+  };
 }
 
 export function isDayDone(day: StudyDay): boolean {
@@ -286,7 +393,6 @@ export function computePlanStats(plan: StudyPlan) {
     return sum + d.hours * ratio;
   }, 0);
 
-  // Current contiguous streak from Day 1 forward
   let streak = 0;
   for (const d of plan.days) {
     if (isDayDone(d)) streak++;
@@ -309,18 +415,21 @@ export function computePlanStats(plan: StudyPlan) {
 export function planToMarkdown(plan: StudyPlan): string {
   const lines: string[] = [
     `# ${plan.exam} — Study Roadmap`,
-    `> ${plan.duration} days · ${plan.dailyHours} hrs/day · ${plan.level} · Subjects: ${plan.subjects.join(', ')}`,
+    `> ${plan.duration} days · ${plan.dailyHours} hrs/day · ${plan.level}`,
     '',
   ];
   for (const day of plan.days) {
     lines.push(`## Day ${day.day} · ${day.topic} (${day.kind}, ${day.hours}h)`);
     lines.push(`**Subject:** ${day.subject}`);
+    if (day.resources.length > 0) {
+      lines.push(
+        `**Resources:** ${day.resources.map((r) => `[${r.label}](${r.url})`).join(' · ')}`
+      );
+    }
     for (const t of day.tasks) {
       lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`);
     }
-    if (day.notes.trim()) {
-      lines.push(`> Notes: ${day.notes.trim()}`);
-    }
+    if (day.notes.trim()) lines.push(`> Notes: ${day.notes.trim()}`);
     lines.push('');
   }
   return lines.join('\n');
@@ -328,7 +437,7 @@ export function planToMarkdown(plan: StudyPlan): string {
 
 export function planToCSV(plan: StudyPlan): string {
   const esc = (s: string) => `"${String(s).replace(/"/g, '""')}"`;
-  const rows = [['Day', 'Date', 'Subject', 'Type', 'Topic', 'Hours', 'Tasks', 'Done', 'Notes']];
+  const rows = [['Day', 'Date', 'Subject', 'Type', 'Topic', 'Hours', 'Tasks', 'Resources', 'Done', 'Notes']];
   plan.days.forEach((d, idx) => {
     rows.push([
       String(d.day),
@@ -338,6 +447,7 @@ export function planToCSV(plan: StudyPlan): string {
       d.topic,
       String(d.hours),
       d.tasks.map((t) => `${t.done ? '[x]' : '[ ]'} ${t.text}`).join('; '),
+      d.resources.map((r) => `${r.label}: ${r.url}`).join(' | '),
       isDayDone(d) ? 'Yes' : 'No',
       d.notes,
     ]);

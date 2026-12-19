@@ -70,11 +70,7 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
       : subjects;
 
     if (!exam.trim()) {
-      setError('Enter an exam or goal name (e.g. GATE CSE, DBMS Finals).');
-      return;
-    }
-    if (pendingSubjects.length === 0) {
-      setError('Add at least one subject to build your schedule.');
+      setError('Enter an exam, language, or career role (e.g. AI Engineer, Python, GATE CSE).');
       return;
     }
     setError(null);
@@ -298,7 +294,7 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
           <button
             type="submit"
             disabled={generating}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] px-5 py-2 text-xs font-medium text-[var(--bg)] transition hover:opacity-90 disabled:opacity-60"
+            className="sc-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold disabled:opacity-60"
           >
             {generating ? (
               <>

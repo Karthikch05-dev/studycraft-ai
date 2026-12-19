@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import {
+  BookOpen,
   Check,
   ChevronDown,
+  Code2,
+  ExternalLink,
   Plus,
   Timer,
   Trash2,
+  Youtube,
 } from 'lucide-react';
-import type { DayKind, StudyDay } from '../types';
+import type { DayKind, ResourceLink, StudyDay } from '../types';
 import { formatDayDate, isDayDone } from '../utils/planner';
 
 interface DayCardProps {
@@ -23,21 +27,40 @@ interface DayCardProps {
 const KIND_STYLE: Record<DayKind, { label: string; cls: string }> = {
   learn: {
     label: 'Learn',
-    cls: 'border-zinc-500/25 bg-zinc-500/10 sc-ink-secondary',
+    cls: 'border-sky-500/30 bg-sky-500/12 text-sky-600 dark:text-sky-300',
   },
   practice: {
     label: 'Practice',
-    cls: 'border-blue-500/25 bg-blue-500/10 text-blue-500',
+    cls: 'border-indigo-500/30 bg-indigo-500/12 text-indigo-600 dark:text-indigo-300',
   },
   revision: {
     label: 'Revision',
-    cls: 'border-amber-500/25 bg-amber-500/10 text-amber-500',
+    cls: 'border-amber-500/30 bg-amber-500/12 text-amber-600 dark:text-amber-300',
   },
   mock: {
-    label: 'Mock test',
-    cls: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500',
+    label: 'Capstone / Mock',
+    cls: 'border-teal-500/35 bg-teal-500/12 text-teal-600 dark:text-teal-300',
   },
 };
+
+function resourceBadge(res: ResourceLink) {
+  if (res.type === 'youtube') {
+    return {
+      icon: Youtube,
+      cls: 'border-rose-500/25 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-300',
+    };
+  }
+  if (res.type === 'hackerrank') {
+    return {
+      icon: Code2,
+      cls: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300',
+    };
+  }
+  return {
+    icon: BookOpen,
+    cls: 'border-sky-500/25 bg-sky-500/10 text-sky-700 hover:bg-sky-500/20 dark:text-sky-300',
+  };
+}
 
 export function DayCard({
   day,
@@ -66,21 +89,22 @@ export function DayCard({
 
   return (
     <article
-      className={`sc-card rounded-xl transition ${
-        done ? 'border-emerald-500/30' : 'hover:border-[var(--border-strong)]'
+      className={`sc-card rounded-2xl transition ${
+        done
+          ? 'border-teal-500/40'
+          : 'hover:border-[var(--border-strong)]'
       }`}
     >
-      {/* Header row */}
-      <div className={compact ? 'p-3.5' : 'p-4 sm:p-5'}>
+      <div className={compact ? 'p-4' : 'p-5'}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="font-mono-tech font-medium sc-ink-muted">
+              <span className="font-mono-tech font-semibold text-sky-600 dark:text-sky-300">
                 Day {day.day}
               </span>
               <span className="sc-ink-muted">·</span>
               <span className="sc-ink-muted">{formatDayDate(startDate, day.day - 1)}</span>
-              <span className={`rounded-full border px-2 py-0.5 font-medium ${kindInfo.cls}`}>
+              <span className={`rounded-full border px-2.5 py-0.5 font-medium ${kindInfo.cls}`}>
                 {kindInfo.label}
               </span>
               <span className="rounded-md border sc-border px-1.5 py-0.5 font-mono-tech sc-ink-secondary">
@@ -89,8 +113,8 @@ export function DayCard({
             </div>
 
             <h3
-              className={`mt-2 text-sm font-semibold sm:text-[15px] ${
-                done ? 'line-through opacity-70 sc-ink' : 'sc-ink'
+              className={`mt-2.5 text-sm font-semibold sm:text-[15px] ${
+                done ? 'line-through opacity-75 sc-ink' : 'sc-ink'
               }`}
             >
               {day.topic}
@@ -103,7 +127,7 @@ export function DayCard({
               type="button"
               onClick={() => onFocusDay(`Day ${day.day}: ${day.topic}`)}
               title="Start focus timer for this day"
-              className="flex h-7 w-7 items-center justify-center rounded-md border sc-border sc-ink-muted transition hover:border-emerald-500/40 hover:text-emerald-500"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border sc-border sc-ink-muted transition hover:border-teal-400/50 hover:text-teal-500"
             >
               <Timer className="h-3.5 w-3.5" />
             </button>
@@ -112,7 +136,7 @@ export function DayCard({
               type="button"
               onClick={() => setExpanded((v) => !v)}
               title={expanded ? 'Collapse notes' : 'Open notes & add tasks'}
-              className="flex h-7 items-center gap-1 rounded-md border sc-border px-2 font-mono-tech text-[11px] sc-ink-muted transition hover:sc-ink"
+              className="flex h-7 items-center gap-1 rounded-lg border sc-border px-2 font-mono-tech text-[11px] sc-ink-muted transition hover:sc-ink"
             >
               <span>
                 {doneCount}/{day.tasks.length}
@@ -134,8 +158,8 @@ export function DayCard({
                 aria-label={task.done ? 'Mark incomplete' : 'Mark complete'}
                 className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                   task.done
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
-                    : 'border-[var(--border-strong)] hover:border-emerald-500'
+                    ? 'border-teal-500 bg-teal-500 text-white'
+                    : 'border-slate-400/60 hover:border-sky-400'
                 }`}
               >
                 {task.done && <Check className="h-3 w-3 stroke-[2.5]" />}
@@ -152,13 +176,36 @@ export function DayCard({
                 type="button"
                 onClick={() => onDeleteTask(day.id, task.id)}
                 aria-label="Delete task"
-                className="no-print opacity-0 transition group-hover:opacity-100 sc-ink-muted hover:text-red-500"
+                className="no-print opacity-0 transition group-hover:opacity-100 sc-ink-muted hover:text-rose-500"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </li>
           ))}
         </ul>
+
+        {/* YouTube, HackerRank & Docs Resource Links */}
+        {Array.isArray(day.resources) && day.resources.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t sc-border pt-3.5">
+            {day.resources.map((res, rIdx) => {
+              const style = resourceBadge(res);
+              const Icon = style.icon;
+              return (
+                <a
+                  key={`${res.url}_${rIdx}`}
+                  href={res.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition ${style.cls}`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="max-w-[180px] truncate">{res.label}</span>
+                  <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+                </a>
+              );
+            })}
+          </div>
+        )}
 
         {/* Expandable quick-add & study notes */}
         {expanded && (
@@ -169,11 +216,11 @@ export function DayCard({
                 value={newTask}
                 onChange={(e) => setNewTask(e.target.value)}
                 placeholder="Add a custom task for this day…"
-                className="sc-surface-muted flex-1 rounded-lg border sc-border px-3 py-1.5 text-xs sc-ink placeholder:sc-ink-muted focus:border-emerald-500 focus:outline-none"
+                className="sc-surface-muted flex-1 rounded-lg border sc-border px-3 py-1.5 text-xs sc-ink placeholder:sc-ink-muted focus:border-sky-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-lg border sc-border px-2.5 py-1.5 text-xs font-medium sc-ink transition hover:border-emerald-500"
+                className="inline-flex items-center gap-1 rounded-lg border sc-border px-2.5 py-1.5 text-xs font-medium sc-ink transition hover:border-sky-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add</span>
@@ -182,14 +229,14 @@ export function DayCard({
 
             <div>
               <label className="mb-1 block text-[11px] font-medium sc-ink-muted">
-                Day notes &amp; key formulas
+                Day notes &amp; key takeaways
               </label>
               <textarea
                 rows={2}
                 value={day.notes}
                 onChange={(e) => onUpdateNotes(day.id, e.target.value)}
-                placeholder="Jot down links, weak spots, or formulas to revisit…"
-                className="sc-surface-muted w-full resize-y rounded-lg border sc-border px-3 py-2 text-xs sc-ink placeholder:sc-ink-muted focus:border-emerald-500 focus:outline-none"
+                placeholder="Jot down video timestamps, tricky problems, or formulas…"
+                className="sc-surface-muted w-full resize-y rounded-lg border sc-border px-3 py-2 text-xs sc-ink placeholder:sc-ink-muted focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>

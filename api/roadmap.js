@@ -32,7 +32,7 @@ export default async function handler(req, res) {
       '',
       'Return ONLY a valid JSON array with exactly one object per day (no markdown fences, no commentary).',
       'Schema for each item:',
-      '{ "day": 1, "subject": "string", "topic": "string", "kind": "learn" | "practice" | "revision" | "mock", "tasks": ["task 1", "task 2", "task 3"], "hours": number }',
+      '{ "day": 1, "subject": "string", "topic": "string", "kind": "learn" | "practice" | "revision" | "mock", "tasks": ["task 1", "task 2", "task 3"], "hours": number, "resources": [{ "label": "YouTube tutorial", "type": "youtube", "url": "https://www.youtube.com/results?search_query=..." }, { "label": "HackerRank Practice", "type": "hackerrank", "url": "https://www.hackerrank.com/domains/..." }] }',
     ]
       .filter(Boolean)
       .join('\n');
