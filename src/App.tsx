@@ -47,7 +47,6 @@ import {
 const STORAGE_KEY = 'studycraft_plans_v3';
 const LEGACY_STORAGE_KEY = 'studycraft_plans_v2';
 const ACTIVE_KEY = 'studycraft_active_plan_v4';
-const THEME_KEY = 'studycraft_theme_v4';
 
 function loadInitialPlans(): StudyPlan[] {
   try {
@@ -68,11 +67,6 @@ export default function App() {
     const list = loadInitialPlans();
     if (saved && list.some((p) => p.id === saved)) return saved;
     return null;
-  });
-  // Study workspace defaults to warm Archival Paper Light mode
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'dark' ? 'dark' : 'light';
   });
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -106,16 +100,6 @@ export default function App() {
     () => (activePlanId ? plans.find((p) => p.id === activePlanId) ?? null : null),
     [activePlanId, plans]
   );
-
-  // Sync theme-color meta, body backdrop + localStorage preference
-  useEffect(() => {
-    localStorage.setItem(THEME_KEY, theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const bg = !activePlan ? '#0e0e10' : theme === 'dark' ? '#171513' : '#f6f3ed';
-    document.documentElement.style.backgroundColor = bg;
-    document.body.style.backgroundColor = bg;
-    if (meta) meta.setAttribute('content', bg);
-  }, [activePlan, theme]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
@@ -365,18 +349,10 @@ export default function App() {
     return Array.from(map.entries());
   }, [filteredDays]);
 
-  const envClass = activePlan
-    ? theme === 'dark'
-      ? 'env-workspace dark'
-      : 'env-workspace'
-    : 'env-immersive';
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`sc-env min-h-dvh ${envClass}`}>
+      <div className="min-h-dvh bg-[var(--bg)] text-[var(--ink)]">
         <Navbar
-          theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           onNewPlan={() => setBuilderOpen(true)}
           onExploreHub={() => {
             setActivePlanId(null);
@@ -456,7 +432,7 @@ export default function App() {
                   className="no-print inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase tracking-[0.14em] sc-ink-muted transition hover:text-[var(--accent)]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back to Observatory</span>
+                  <span>All roadmaps</span>
                 </button>
 
                 {/* Syllabus header */}

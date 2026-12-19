@@ -1,9 +1,7 @@
-import { LogIn, LogOut, Menu, Moon, Plus, Sparkles, Sun, Timer } from 'lucide-react';
+import { LogIn, LogOut, Menu, Plus, Sparkles, Timer } from 'lucide-react';
 import type { User } from 'firebase/auth';
 
 interface NavbarProps {
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
   onNewPlan: () => void;
   onExploreHub: () => void;
   onToggleSidebar: () => void;
@@ -20,8 +18,6 @@ interface NavbarProps {
 }
 
 export function Navbar({
-  theme,
-  onToggleTheme,
   onNewPlan,
   onExploreHub,
   onToggleSidebar,
@@ -37,7 +33,7 @@ export function Navbar({
   hasActivePlan,
 }: NavbarProps) {
   return (
-    <header className="no-print sticky top-0 z-40 border-b sc-rule bg-[var(--bg)]/92 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b sc-rule bg-[var(--bg)]/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-5 sm:px-8">
         {/* Masthead wordmark */}
         <div className="flex items-center gap-3.5">
@@ -45,7 +41,7 @@ export function Navbar({
             type="button"
             onClick={onToggleSidebar}
             aria-label="Toggle saved plans"
-            className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule bg-[var(--surface)] sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
           >
             <Menu className="h-4 w-4" />
           </button>
@@ -59,12 +55,12 @@ export function Navbar({
               StudyCraft
             </span>
             <span className="hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] sm:inline">
-              {hasActivePlan ? 'Workspace' : 'AI Studio'}
+              {hasActivePlan ? 'Workspace' : 'Index · 31 paths'}
             </span>
           </button>
         </div>
 
-        {/* Clean editorial controls */}
+        {/* Clean editorial controls — single consistent light palette */}
         <nav className="flex items-center gap-1.5 sm:gap-3" aria-label="Workspace actions">
           {hasActivePlan ? (
             <button
@@ -72,7 +68,7 @@ export function Navbar({
               onClick={onExploreHub}
               className="hidden px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink md:inline"
             >
-              Observatory
+              Index
             </button>
           ) : (
             <a
@@ -95,7 +91,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenTutor}
-              className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Ask AI</span>
@@ -108,27 +104,12 @@ export function Navbar({
             className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 font-mono-tech text-[11px] transition ${
               timerOpen || timerRunning
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'sc-rule sc-ink-secondary hover:border-[var(--ink)] hover:sc-ink'
+                : 'sc-rule bg-[var(--surface)] sc-ink-secondary hover:border-[var(--ink)] hover:sc-ink'
             }`}
           >
             <Timer className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{timerRunning ? timerLabel : 'Timer'}</span>
           </button>
-
-          {/* Theme toggle applies inside the study workspace */}
-          {hasActivePlan && (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={
-                theme === 'dark' ? 'Switch to paper light mode' : 'Switch to evening dark mode'
-              }
-              title={theme === 'dark' ? 'Paper mode' : 'Evening mode'}
-              className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
-            >
-              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-            </button>
-          )}
 
           {user ? (
             <button

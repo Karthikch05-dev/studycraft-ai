@@ -152,10 +152,10 @@ export function EmptyWorkspace({
 
   return (
     <div className="overflow-x-clip">
-      {/* ─── SECTION 1: DARK IMMERSIVE HERO — THE KNOWLEDGE UNIVERSE ─── */}
+      {/* ─── SECTION 1: WARM IVORY HERO — THE KNOWLEDGE UNIVERSE ─── */}
       <section
         ref={heroRef}
-        className="sc-observatory-grid relative border-b sc-rule"
+        className="sc-editorial-grid relative border-b sc-rule"
       >
         <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 items-center gap-10 px-5 pb-14 pt-8 sm:px-8 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-12 lg:gap-12 lg:pb-16 lg:pt-12">
           {/* Left: High-contrast editorial typography & CTAs */}
@@ -194,7 +194,7 @@ export function EmptyWorkspace({
               <button
                 type="button"
                 onClick={scrollToExplore}
-                className="inline-flex items-center gap-2 rounded-sm border sc-rule px-5 py-3 text-xs font-medium sc-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-[13px]"
+                className="inline-flex items-center gap-2 rounded-sm border sc-rule bg-[var(--surface)] px-5 py-3 text-xs font-medium sc-ink transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-[13px]"
               >
                 <span>Explore StudyCraft AI</span>
               </button>
@@ -266,16 +266,16 @@ export function EmptyWorkspace({
             </div>
           </motion.div>
 
-          {/* Right: Interactive 3D Knowledge Universe Observatory */}
+          {/* Right: Framed Warm Ivory Knowledge Universe Specimen */}
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
             className="min-w-0 lg:col-span-6"
           >
-            <div className="relative border sc-rule bg-[#111114]">
-              {/* Subtle corner registration marks */}
-              <div className="flex items-center justify-between border-b sc-rule px-4 py-2.5 font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted">
+            <div className="relative border sc-rule bg-[var(--bg-subtle)]">
+              {/* Top specimen caption bar */}
+              <div className="flex items-center justify-between border-b sc-rule bg-[var(--surface)] px-4 py-2.5 font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted">
                 <span className="truncate">Fig. 01 — Knowledge Universe</span>
                 <button
                   type="button"
@@ -292,7 +292,7 @@ export function EmptyWorkspace({
                 <Suspense
                   fallback={
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.16em] sc-ink-muted">
-                      <span>Initializing Knowledge Orrery…</span>
+                      <span>Preparing Knowledge Universe…</span>
                     </div>
                   }
                 >
@@ -307,9 +307,9 @@ export function EmptyWorkspace({
                   />
                 </Suspense>
 
-                {/* Minimal bottom-left live node caption */}
+                {/* Paper-white bottom-left node readout */}
                 <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
-                  <div className="pointer-events-auto flex items-center gap-3 border sc-rule bg-[#0e0e10]/90 px-3.5 py-2 backdrop-blur-sm">
+                  <div className="pointer-events-auto flex items-center gap-3 border sc-rule bg-white/95 px-3.5 py-2 shadow-sm backdrop-blur-sm">
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: activeUniverseSpec.color }}
@@ -335,7 +335,7 @@ export function EmptyWorkspace({
               </div>
 
               {/* Keyboard-accessible node switcher strip */}
-              <div className="flex flex-wrap gap-1.5 border-t sc-rule px-3 py-2.5">
+              <div className="flex flex-wrap gap-1.5 border-t sc-rule bg-[var(--surface)] px-3 py-2.5">
                 {UNIVERSE_NODES.map((node) => {
                   const selected = node.id === activeNodeId;
                   return (
@@ -362,7 +362,7 @@ export function EmptyWorkspace({
       </section>
 
       {/* ─── SECTION 2: INTERACTIVE SPATIAL ROADMAP PREVIEW (REAL DATA) ─── */}
-      <section id="explore-ecosystem" className="border-b sc-rule bg-[#111114]">
+      <section id="explore-ecosystem" className="border-b sc-rule bg-[var(--bg-elevated)]">
         <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 sm:py-24">
           <div className="flex flex-col justify-between gap-6 border-b sc-rule pb-6 lg:flex-row lg:items-end">
             <div>
@@ -427,8 +427,8 @@ export function EmptyWorkspace({
                             selected
                               ? 'scale-110 border-[var(--accent)] bg-[var(--accent)] font-medium text-[var(--accent-ink)]'
                               : doneLook
-                                ? 'border-[#67ae97] bg-[#162722] text-[#67ae97]'
-                                : 'border-[var(--rule-strong)] bg-[#0e0e10] sc-ink-muted group-hover:border-[var(--ink)] group-hover:sc-ink'
+                                ? 'border-[var(--sage)] bg-[var(--sage-soft)] text-[var(--accent)]'
+                                : 'border-[var(--rule-strong)] bg-[var(--surface)] sc-ink-muted group-hover:border-[var(--accent)] group-hover:sc-ink'
                           }`}
                         >
                           {String(idx + 1).padStart(2, '0')}
@@ -507,14 +507,14 @@ export function EmptyWorkspace({
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="font-mono-tech text-[11px] sc-ink-muted">
-                      {activePreviewTrack.modules.length} total days · light workspace
+                      {activePreviewTrack.modules.length} total days · full workspace
                     </span>
                     <button
                       type="button"
                       onClick={() => onSelectTrack(activePreviewTrack)}
                       className="sc-accent-btn inline-flex items-center gap-2 rounded-sm px-4 py-2.5 text-xs font-medium"
                     >
-                      <span>Enter {activePreviewTrack.title} Workspace</span>
+                      <span>Open {activePreviewTrack.title} Roadmap</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -526,15 +526,15 @@ export function EmptyWorkspace({
       </section>
 
       {/* ─── SECTION 3: EDITORIAL SYSTEM ARCHITECTURE ─── */}
-      <section className="border-b sc-rule">
+      <section className="border-b sc-rule bg-[var(--bg)]">
         <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 sm:py-20">
-          <div className="grid border sc-rule md:grid-cols-3">
+          <div className="grid border sc-rule bg-[var(--surface)] md:grid-cols-3">
             {[
               {
                 num: '01',
                 icon: Compass,
-                title: 'Adaptive Dual Workspace',
-                body: 'Explore roadmaps in this calm dark observatory. Once you start studying, StudyCraft shifts cleanly into a high-contrast archival paper workspace built for zero distraction.',
+                title: 'Editorial Clarity',
+                body: 'One calm, unified academic design system across every screen—warm ivory paper, generous whitespace, serif typography, and forest-green guidance free of visual noise.',
               },
               {
                 num: '02',
@@ -575,7 +575,7 @@ export function EmptyWorkspace({
       </section>
 
       {/* ─── SECTION 4: COMPLETE CURRICULUM INDEX ─── */}
-      <section id="curriculum-index" className="border-b sc-rule bg-[#101012]">
+      <section id="curriculum-index" className="border-b sc-rule bg-[var(--bg-elevated)]">
         <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 sm:py-24">
           <div className="flex flex-col justify-between gap-6 border-b sc-rule pb-5 sm:flex-row sm:items-end">
             <div>
@@ -629,7 +629,7 @@ export function EmptyWorkspace({
           </div>
 
           {tab === 'careers' && (
-            <div className="grid border-x sc-rule md:grid-cols-2">
+            <div className="grid border-x sc-rule bg-[var(--surface)] md:grid-cols-2">
               {CAREER_TRACKS.map((track, idx) => (
                 <button
                   key={track.id}
@@ -665,7 +665,7 @@ export function EmptyWorkspace({
           )}
 
           {tab === 'languages' && (
-            <div className="grid border-x sc-rule sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid border-x sc-rule bg-[var(--surface)] sm:grid-cols-2 lg:grid-cols-3">
               {LANGUAGE_TRACKS.map((track, idx) => (
                 <button
                   key={track.id}
@@ -697,7 +697,7 @@ export function EmptyWorkspace({
           )}
 
           {tab === 'exams' && (
-            <div className="divide-y sc-rule border-x border-b sc-rule">
+            <div className="divide-y sc-rule border-x border-b sc-rule bg-[var(--surface)]">
               {QUICK_TEMPLATES.map((tpl, idx) => (
                 <button
                   key={tpl.id}
@@ -728,7 +728,7 @@ export function EmptyWorkspace({
       </section>
 
       {/* ─── FOOTER ─── */}
-      <footer className="bg-[#0c0c0e]">
+      <footer className="bg-[var(--bg)]">
         <div className="mx-auto grid max-w-[1360px] gap-8 px-5 py-14 text-xs sc-ink-muted sm:px-8 md:grid-cols-12">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2 font-serif-display text-2xl sc-ink">
@@ -736,8 +736,8 @@ export function EmptyWorkspace({
               <span>StudyCraft AI</span>
             </div>
             <p className="mt-3 max-w-sm leading-relaxed">
-              An adaptive learning ecosystem pairing an immersive dark observatory landing with a
-              calm, distraction-free light study workspace. Crafted by Karthik Chinthakindi.
+              A warm, calm editorial learning studio crafted by Karthik Chinthakindi. Designed like
+              a modern academic journal to help students focus and make measurable progress.
             </p>
           </div>
           <div className="md:col-span-4">

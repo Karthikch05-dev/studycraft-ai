@@ -1,92 +1,41 @@
 @import "tailwindcss";
 
 /* ──────────────────────────────────────────────────────────
-   StudyCraft AI — Adaptive Dual-Environment Design Tokens
-   A. Public Landing (.env-immersive) — Dark Obsidian Editorial
-   B. Study Workspace (.env-workspace) — Warm Archival Paper Light
-   C. Workspace Evening Mode (.env-workspace.dark) — Walnut Charcoal
+   StudyCraft AI — Warm Light Editorial Academic Design System
+   Single consistent palette across the entire application.
    ────────────────────────────────────────────────────────── */
 
-:root,
-.env-workspace {
-  --bg: #f6f3ed;
-  --bg-subtle: #ece6db;
-  --bg-elevated: #faf8f4;
-  --surface: #ffffff;
-  --surface-hover: #fbf9f5;
-  --rule: #d8d0c3;
-  --rule-strong: #b6ac9c;
-  --ink: #161513;
-  --ink-secondary: #49443d;
-  --ink-muted: #6f685e;
-  --accent: #14453d;
-  --accent-ink: #f6f3ed;
-  --accent-soft: #e4eee9;
-  --brass: #9e7738;
-  --brass-soft: #f5ecdc;
-  --danger: #a6321f;
-  --danger-soft: #f9ebe7;
-  --hr-green: #166534;
-  --yt-red: #991b1b;
-  --doc-slate: #1e3a5f;
-}
-
-.env-workspace.dark {
-  --bg: #171513;
-  --bg-subtle: #211e1a;
-  --bg-elevated: #1c1916;
-  --surface: #1e1b18;
-  --surface-hover: #25211d;
-  --rule: #342f29;
-  --rule-strong: #4e463c;
-  --ink: #f2ece1;
-  --ink-secondary: #c5bcad;
-  --ink-muted: #988e7f;
-  --accent: #68b09a;
-  --accent-ink: #121816;
-  --accent-soft: rgba(104, 176, 154, 0.14);
-  --brass: #d6b376;
-  --brass-soft: rgba(214, 179, 118, 0.14);
-  --danger: #e27d6b;
-  --danger-soft: rgba(226, 125, 107, 0.14);
-  --hr-green: #7ec495;
-  --yt-red: #e58e83;
-  --doc-slate: #93b7db;
-}
-
-.env-immersive {
-  --bg: #0e0e10;
-  --bg-subtle: #151518;
-  --bg-elevated: #17171b;
-  --surface: #131316;
-  --surface-hover: #1b1b1f;
-  --rule: #26262b;
-  --rule-strong: #3a3a42;
-  --ink: #f3efe7;
-  --ink-secondary: #b9b3a7;
-  --ink-muted: #8a847a;
-  --accent: #d6b376;          /* Restrained oxidized brass */
-  --accent-ink: #12100c;
-  --accent-soft: rgba(214, 179, 118, 0.13);
-  --brass: #d6b376;
-  --brass-soft: rgba(214, 179, 118, 0.13);
-  --sage: #67ae97;            /* Calm status indicator */
-  --sage-soft: rgba(103, 174, 151, 0.14);
-  --danger: #e27d6b;
-  --danger-soft: rgba(226, 125, 107, 0.14);
-  --hr-green: #7ec495;
-  --yt-red: #e58e83;
-  --doc-slate: #93b7db;
+:root {
+  --bg: #f5f2ea;              /* Warm ivory — main background */
+  --bg-subtle: #ede8dc;       /* Soft linen band / specimen plinth */
+  --bg-elevated: #faf8f3;     /* Tinted paper highlight */
+  --surface: #ffffff;         /* Paper white — content surfaces */
+  --surface-hover: #fbfaf7;   /* Gentle paper hover */
+  --rule: #d9d4c9;            /* Warm stone — borders and dividers */
+  --rule-strong: #bbb4a4;     /* Hairline emphasis */
+  --ink: #292821;             /* Charcoal — primary typography */
+  --ink-secondary: #535046;   /* Readable dark warm-grey body copy */
+  --ink-muted: #77746b;       /* Secondary typography / uppercase metadata */
+  --accent: #174f43;          /* Forest green — primary accent */
+  --accent-ink: #f5f2ea;      /* Ivory text on forest green */
+  --accent-soft: #e6eee9;     /* Whisper forest tint */
+  --sage: #78866c;            /* Sage — progress & secondary accents */
+  --sage-soft: #edf0e8;       /* Whisper sage tint */
+  --danger: #9f3322;          /* Muted academic vermilion */
+  --danger-soft: #f8ebe8;
+  --hr-green: #174f43;
+  --yt-red: #8f2a22;
+  --doc-slate: #2f4858;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0e0e10;
+    background-color: var(--bg);
   }
 
   body {
-    background-color: #0e0e10;
+    background-color: var(--bg);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100dvh;
@@ -108,13 +57,6 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-}
-
-.sc-env {
-  background-color: var(--bg);
-  color: var(--ink);
-  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sc-sheet {
@@ -154,11 +96,11 @@
   transform: translateY(1px);
 }
 
-/* Subtle architectural grid overlay for the dark landing section */
-.sc-observatory-grid {
+/* Subtle architectural drafting grid for the warm ivory hero */
+.sc-editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(243, 239, 231, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(243, 239, 231, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(41, 40, 33, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(41, 40, 33, 0.04) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
@@ -167,7 +109,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
   background: var(--rule-strong);
@@ -192,10 +134,8 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-fade-up,
-  .sc-env {
+  .animate-fade-up {
     animation: none;
-    transition: none;
   }
 }
 
@@ -204,21 +144,12 @@
   .no-print {
     display: none !important;
   }
-  body,
-  .env-workspace,
-  .env-workspace.dark,
-  .env-immersive {
+  body {
     background: #ffffff !important;
-    color: #161513 !important;
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --rule: #d4d4d4;
-    --ink: #161513;
-    --ink-secondary: #333333;
-    --ink-muted: #666666;
+    color: #292821 !important;
   }
   .sc-sheet {
-    border-color: #d4d4d4 !important;
+    border-color: #d9d4c9 !important;
     break-inside: avoid;
   }
 }

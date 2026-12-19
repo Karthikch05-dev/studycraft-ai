@@ -82,7 +82,7 @@ export function StatsStrip({ plan, onJumpToDay, onFocusDay }: StatsStripProps) {
       {nextDay && (
         <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3 border-t sc-rule pt-4">
           <div className="min-w-0 flex-1">
-            <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--brass)]">
+            <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--sage)]">
               Up Next · Day {String(nextDay.day).padStart(2, '0')} · {nextDay.subject}
             </div>
             <div className="mt-0.5 truncate text-sm font-medium sc-ink">{nextDay.topic}</div>

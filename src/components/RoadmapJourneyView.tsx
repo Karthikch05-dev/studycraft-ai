@@ -142,7 +142,7 @@ export function RoadmapJourneyView({
                           Day {String(day.day).padStart(2, '0')} · {KIND_LABELS[day.kind]}
                         </span>
                         {isNext && (
-                          <span className="bg-[var(--brass-soft)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--brass)]">
+                          <span className="bg-[var(--sage-soft)] px-1.5 py-0.5 text-[9px] font-medium text-[var(--accent)]">
                             Up Next
                           </span>
                         )}

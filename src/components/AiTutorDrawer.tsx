@@ -266,10 +266,10 @@ export function AiTutorDrawer({ open, plan, focusDay, idToken, onClose }: AiTuto
               )}
 
               {errorNote && (
-                <div className="space-y-3 border border-[var(--brass)]/40 bg-[var(--brass-soft)] p-3.5 text-xs leading-relaxed sc-ink-secondary">
+                <div className="space-y-3 border border-[var(--sage)]/45 bg-[var(--sage-soft)] p-3.5 text-xs leading-relaxed sc-ink-secondary">
                   <p>{errorNote}</p>
                   {focusDay && focusDay.resources.length > 0 && (
-                    <div className="space-y-1.5 border-t border-[var(--brass)]/30 pt-2.5">
+                    <div className="space-y-1.5 border-t border-[var(--sage)]/30 pt-2.5">
                       <div className="font-mono-tech text-[9px] uppercase tracking-[0.14em] sc-ink">
                         Verified Day {focusDay.day} references
                       </div>
