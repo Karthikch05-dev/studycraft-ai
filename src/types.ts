@@ -1,6 +1,6 @@
 export type DayKind = 'learn' | 'practice' | 'revision' | 'mock';
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
-export type ViewMode = 'list' | 'board' | 'week';
+export type ViewMode = 'journey' | 'list' | 'board' | 'week';
 export type StatusFilter = 'all' | 'pending' | 'done' | 'revision';
 export type ResourceType = 'youtube' | 'hackerrank' | 'docs';
 export type TrackCategory = 'languages' | 'careers' | 'exams';

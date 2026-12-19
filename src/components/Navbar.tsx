@@ -1,4 +1,4 @@
-import { LogIn, LogOut, Menu, Moon, Plus, Sun, Timer } from 'lucide-react';
+import { LogIn, LogOut, Menu, Moon, Plus, Sparkles, Sun, Timer } from 'lucide-react';
 import type { User } from 'firebase/auth';
 
 interface NavbarProps {
@@ -12,6 +12,7 @@ interface NavbarProps {
   timerRunning: boolean;
   timerLabel: string;
   onToggleTimer: () => void;
+  onOpenTutor?: () => void;
   user: User | null;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -29,16 +30,17 @@ export function Navbar({
   timerRunning,
   timerLabel,
   onToggleTimer,
+  onOpenTutor,
   user,
   onSignIn,
   onSignOut,
   hasActivePlan,
 }: NavbarProps) {
   return (
-    <header className="no-print sticky top-0 z-40 border-b sc-rule bg-[var(--bg)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="no-print sticky top-0 z-40 border-b sc-rule bg-[var(--bg)]/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-3 px-5 sm:px-8">
         {/* Masthead wordmark */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onToggleSidebar}
@@ -56,22 +58,29 @@ export function Navbar({
             <span className="font-serif-display text-2xl leading-none tracking-tight sc-ink">
               StudyCraft
             </span>
-            <span className="hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted sm:inline">
-              Index · 28 tracks
+            <span className="hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] sm:inline">
+              {hasActivePlan ? 'Workspace' : 'AI Studio'}
             </span>
           </button>
         </div>
 
-        {/* Clean editorial controls — zero pill soup */}
-        <nav className="flex items-center gap-1 sm:gap-4" aria-label="Workspace actions">
-          {hasActivePlan && (
+        {/* Clean editorial controls */}
+        <nav className="flex items-center gap-1.5 sm:gap-3" aria-label="Workspace actions">
+          {hasActivePlan ? (
             <button
               type="button"
               onClick={onExploreHub}
               className="hidden px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink md:inline"
             >
-              Index
+              Observatory
             </button>
+          ) : (
+            <a
+              href="#curriculum-index"
+              className="hidden px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink md:inline"
+            >
+              Curriculum
+            </a>
           )}
 
           <button
@@ -81,6 +90,17 @@ export function Navbar({
           >
             Saved{savedCount > 0 ? ` (${savedCount})` : ''}
           </button>
+
+          {hasActivePlan && onOpenTutor && (
+            <button
+              type="button"
+              onClick={onOpenTutor}
+              className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--accent)]/45 bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Ask AI</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -95,15 +115,20 @@ export function Navbar({
             <span className="hidden sm:inline">{timerRunning ? timerLabel : 'Timer'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to paper light mode' : 'Switch to evening dark mode'}
-            title={theme === 'dark' ? 'Paper mode' : 'Evening mode'}
-            className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </button>
+          {/* Theme toggle applies inside the study workspace */}
+          {hasActivePlan && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={
+                theme === 'dark' ? 'Switch to paper light mode' : 'Switch to evening dark mode'
+              }
+              title={theme === 'dark' ? 'Paper mode' : 'Evening mode'}
+              className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
+            >
+              {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+          )}
 
           {user ? (
             <button

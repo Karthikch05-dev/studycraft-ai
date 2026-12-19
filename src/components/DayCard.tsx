@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   Plus,
+  Sparkles,
   Timer,
   Trash2,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface DayCardProps {
   onDeleteDay: (dayId: string) => void;
   onUpdateNotes: (dayId: string, notes: string) => void;
   onFocusDay: (label: string) => void;
+  onAskAiDay?: (day: StudyDay) => void;
 }
 
 const KIND_LABELS: Record<DayKind, string> = {
@@ -45,6 +47,7 @@ export function DayCard({
   onDeleteDay,
   onUpdateNotes,
   onFocusDay,
+  onAskAiDay,
 }: DayCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [newTask, setNewTask] = useState('');
@@ -94,6 +97,18 @@ export function DayCard({
           </div>
 
           <div className="no-print flex shrink-0 items-center gap-1">
+            {onAskAiDay && (
+              <button
+                type="button"
+                onClick={() => onAskAiDay(day)}
+                title={`Ask AI tutor about Day ${day.day}`}
+                aria-label={`Ask AI tutor about Day ${day.day}`}
+                className="flex h-7 w-7 items-center justify-center rounded-sm border sc-rule sc-ink-muted transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => onFocusDay(`Day ${day.day}: ${day.topic}`)}

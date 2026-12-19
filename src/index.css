@@ -1,38 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --bg: #f6f3ed;              /* Warm archival paper */
-  --bg-subtle: #ede8de;       /* Warm linen band / specimen plinth */
-  --surface: #ffffff;         /* Crisp printed sheet */
+/* ──────────────────────────────────────────────────────────
+   StudyCraft AI — Adaptive Dual-Environment Design Tokens
+   A. Public Landing (.env-immersive) — Dark Obsidian Editorial
+   B. Study Workspace (.env-workspace) — Warm Archival Paper Light
+   C. Workspace Evening Mode (.env-workspace.dark) — Walnut Charcoal
+   ────────────────────────────────────────────────────────── */
+
+:root,
+.env-workspace {
+  --bg: #f6f3ed;
+  --bg-subtle: #ece6db;
+  --bg-elevated: #faf8f4;
+  --surface: #ffffff;
   --surface-hover: #fbf9f5;
-  --rule: #d8d1c5;            /* Architectural 1px hairline */
-  --rule-strong: #b9b0a1;
-  --ink: #161513;             /* Deep press ink */
-  --ink-secondary: #49443e;   /* Body copy */
-  --ink-muted: #766f66;       /* Metadata / labels */
-  --accent: #14453d;          /* Deep academic pine green */
+  --rule: #d8d0c3;
+  --rule-strong: #b6ac9c;
+  --ink: #161513;
+  --ink-secondary: #49443d;
+  --ink-muted: #6f685e;
+  --accent: #14453d;
   --accent-ink: #f6f3ed;
-  --accent-soft: #e6efe9;
-  --danger: #a6321f;          /* Muted editorial vermilion */
+  --accent-soft: #e4eee9;
+  --brass: #9e7738;
+  --brass-soft: #f5ecdc;
+  --danger: #a6321f;
   --danger-soft: #f9ebe7;
   --hr-green: #166534;
   --yt-red: #991b1b;
   --doc-slate: #1e3a5f;
 }
 
-.dark {
-  --bg: #171513;              /* Warm walnut charcoal (never pure black/navy) */
-  --bg-subtle: #201d19;
-  --surface: #1d1a17;
-  --surface-hover: #24201c;
+.env-workspace.dark {
+  --bg: #171513;
+  --bg-subtle: #211e1a;
+  --bg-elevated: #1c1916;
+  --surface: #1e1b18;
+  --surface-hover: #25211d;
   --rule: #342f29;
-  --rule-strong: #4d453b;
-  --ink: #f2ece1;             /* Soft cream ink */
+  --rule-strong: #4e463c;
+  --ink: #f2ece1;
   --ink-secondary: #c5bcad;
-  --ink-muted: #93897b;
-  --accent: #68b09a;          /* Calm sage moss */
-  --accent-ink: #141a18;
+  --ink-muted: #988e7f;
+  --accent: #68b09a;
+  --accent-ink: #121816;
   --accent-soft: rgba(104, 176, 154, 0.14);
+  --brass: #d6b376;
+  --brass-soft: rgba(214, 179, 118, 0.14);
+  --danger: #e27d6b;
+  --danger-soft: rgba(226, 125, 107, 0.14);
+  --hr-green: #7ec495;
+  --yt-red: #e58e83;
+  --doc-slate: #93b7db;
+}
+
+.env-immersive {
+  --bg: #0e0e10;
+  --bg-subtle: #151518;
+  --bg-elevated: #17171b;
+  --surface: #131316;
+  --surface-hover: #1b1b1f;
+  --rule: #26262b;
+  --rule-strong: #3a3a42;
+  --ink: #f3efe7;
+  --ink-secondary: #b9b3a7;
+  --ink-muted: #8a847a;
+  --accent: #d6b376;          /* Restrained oxidized brass */
+  --accent-ink: #12100c;
+  --accent-soft: rgba(214, 179, 118, 0.13);
+  --brass: #d6b376;
+  --brass-soft: rgba(214, 179, 118, 0.13);
+  --sage: #67ae97;            /* Calm status indicator */
+  --sage-soft: rgba(103, 174, 151, 0.14);
   --danger: #e27d6b;
   --danger-soft: rgba(226, 125, 107, 0.14);
   --hr-green: #7ec495;
@@ -41,11 +80,16 @@
 }
 
 @layer base {
-  html, body {
-    background-color: var(--bg);
+  html {
+    scroll-behavior: smooth;
+    background-color: #0e0e10;
+  }
+
+  body {
+    background-color: #0e0e10;
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -59,6 +103,18 @@
   .font-mono-tech {
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.sc-env {
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sc-sheet {
@@ -74,22 +130,36 @@
   border-color: var(--rule);
 }
 
-.sc-ink { color: var(--ink); }
-.sc-ink-secondary { color: var(--ink-secondary); }
-.sc-ink-muted { color: var(--ink-muted); }
+.sc-ink {
+  color: var(--ink);
+}
+.sc-ink-secondary {
+  color: var(--ink-secondary);
+}
+.sc-ink-muted {
+  color: var(--ink-muted);
+}
 
 .sc-accent-btn {
   background: var(--accent);
   color: var(--accent-ink);
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition: opacity 150ms ease, transform 150ms ease, background-color 180ms ease;
 }
 
 .sc-accent-btn:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .sc-accent-btn:active {
   transform: translateY(1px);
+}
+
+/* Subtle architectural grid overlay for the dark landing section */
+.sc-observatory-grid {
+  background-image:
+    linear-gradient(to right, rgba(243, 239, 231, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 231, 0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 ::-webkit-scrollbar {
@@ -103,7 +173,6 @@
   background: var(--rule-strong);
 }
 
-/* Smooth hairline entrance */
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -120,8 +189,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up,
+  .sc-env {
     animation: none;
+    transition: none;
   }
 }
 
@@ -130,9 +204,18 @@
   .no-print {
     display: none !important;
   }
-  body, .dark {
+  body,
+  .env-workspace,
+  .env-workspace.dark,
+  .env-immersive {
     background: #ffffff !important;
     color: #161513 !important;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --rule: #d4d4d4;
+    --ink: #161513;
+    --ink-secondary: #333333;
+    --ink-muted: #666666;
   }
   .sc-sheet {
     border-color: #d4d4d4 !important;
