@@ -1,246 +1,155 @@
 import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float } from '@react-three/drei';
+import { ContactShadows, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 
-interface StudyScene3DProps {
+interface Specimen3DProps {
   theme: 'dark' | 'light';
-  enabled: boolean;
 }
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch(_err: Error, _info: ErrorInfo) {
-    // Gracefully fall back to CSS gradient backdrop
+    // Fallback cleanly to static typographic specimen
   }
   render() {
-    if (this.state.failed) return null;
+    if (this.state.failed) return this.props.fallback;
     return this.props.children;
   }
 }
 
-// A single charming stylized 3D hardcover book with cream pages & bookmark ribbon
-function FloatingBook({
+function LinenVolume({
   position,
-  rotation,
+  rotationY = 0,
+  width,
+  height,
+  depth,
   coverColor,
-  scale = 1,
-  speed = 1.2,
+  bandColor,
+  hasBookmark = false,
   isDark,
 }: {
   position: [number, number, number];
-  rotation: [number, number, number];
+  rotationY?: number;
+  width: number;
+  height: number;
+  depth: number;
   coverColor: string;
-  scale?: number;
-  speed?: number;
+  bandColor: string;
+  hasBookmark?: boolean;
   isDark: boolean;
 }) {
-  return (
-    <Float speed={speed} rotationIntensity={0.28} floatIntensity={0.38}>
-      <group position={position} rotation={rotation} scale={scale}>
-        {/* Back cover */}
-        <mesh position={[0, -0.09, 0]}>
-          <boxGeometry args={[1.22, 0.04, 1.62]} />
-          <meshStandardMaterial color={coverColor} roughness={0.55} metalness={0.12} />
-        </mesh>
-        {/* Front cover */}
-        <mesh position={[0, 0.09, 0]}>
-          <boxGeometry args={[1.22, 0.04, 1.62]} />
-          <meshStandardMaterial color={coverColor} roughness={0.55} metalness={0.12} />
-        </mesh>
-        {/* Spine */}
-        <mesh position={[-0.6, 0, 0]}>
-          <boxGeometry args={[0.05, 0.22, 1.62]} />
-          <meshStandardMaterial color={coverColor} roughness={0.48} metalness={0.18} />
-        </mesh>
-        {/* Cream pages block */}
-        <mesh position={[0.02, 0, 0]}>
-          <boxGeometry args={[1.14, 0.14, 1.54]} />
-          <meshStandardMaterial
-            color={isDark ? '#e7dcc8' : '#f5efe2'}
-            roughness={0.85}
-            metalness={0.02}
-          />
-        </mesh>
-        {/* Subtle bookmark ribbon peeking out */}
-        <mesh position={[0.18, 0.01, 0.88]} rotation={[0.18, 0, 0]}>
-          <boxGeometry args={[0.11, 0.015, 0.28]} />
-          <meshStandardMaterial color="#f59e0b" roughness={0.4} metalness={0.1} />
-        </mesh>
-      </group>
-    </Float>
-  );
-}
-
-// Stepped progression blocks representing skill roadmaps & milestones
-function ProgressionStaircase({ isDark }: { isDark: boolean }) {
-  const steps: { pos: [number, number, number]; h: number; color: string }[] = [
-    { pos: [3.2, -1.8, -4.2], h: 0.45, color: isDark ? '#5b21b6' : '#c4b5fd' },
-    { pos: [3.8, -1.55, -4.0], h: 0.95, color: isDark ? '#be123c' : '#fda4af' },
-    { pos: [4.4, -1.25, -3.8], h: 1.55, color: isDark ? '#d97706' : '#fcd34d' },
-    { pos: [5.0, -0.9, -3.6], h: 2.25, color: isDark ? '#059669' : '#6ee7b7' },
-  ];
+  const coverT = 0.036;
+  const pageH = height - coverT * 2;
+  const pageColor = isDark ? '#dfd6c5' : '#f4efe4';
 
   return (
-    <group rotation={[0.12, -0.35, 0]}>
-      {steps.map((s, idx) => (
-        <mesh key={idx} position={s.pos}>
-          <boxGeometry args={[0.52, s.h, 0.52]} />
-          <meshStandardMaterial
-            color={s.color}
-            roughness={0.32}
-            metalness={0.18}
-            transparent
-            opacity={isDark ? 0.58 : 0.48}
-          />
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Bottom cover */}
+      <mesh position={[0, -height / 2 + coverT / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[width, coverT, depth]} />
+        <meshStandardMaterial color={coverColor} roughness={0.82} metalness={0.04} />
+      </mesh>
+      {/* Top cover */}
+      <mesh position={[0, height / 2 - coverT / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[width, coverT, depth]} />
+        <meshStandardMaterial color={coverColor} roughness={0.82} metalness={0.04} />
+      </mesh>
+      {/* Spine */}
+      <mesh position={[-width / 2 + coverT / 2, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[coverT, height, depth]} />
+        <meshStandardMaterial color={coverColor} roughness={0.78} metalness={0.06} />
+      </mesh>
+      {/* Debossed spine brass/linen title band */}
+      <mesh position={[-width / 2 - 0.002, 0, 0]}>
+        <boxGeometry args={[0.008, height * 0.62, depth * 0.14]} />
+        <meshStandardMaterial color={bandColor} roughness={0.38} metalness={0.62} />
+      </mesh>
+      {/* Second delicate spine line */}
+      <mesh position={[-width / 2 - 0.002, 0, depth * 0.3]}>
+        <boxGeometry args={[0.008, height * 0.72, 0.028]} />
+        <meshStandardMaterial color={bandColor} roughness={0.38} metalness={0.62} />
+      </mesh>
+      {/* Cream rag paper block */}
+      <mesh position={[0.02, 0, 0]} castShadow>
+        <boxGeometry args={[width - 0.075, pageH, depth - 0.07]} />
+        <meshStandardMaterial color={pageColor} roughness={0.94} metalness={0.0} />
+      </mesh>
+      {/* Delicate brass-terracotta bookmark ribbon */}
+      {hasBookmark && (
+        <mesh position={[0.28, -0.02, depth / 2 + 0.12]} rotation={[0.42, 0.06, 0]}>
+          <boxGeometry args={[0.13, 0.014, 0.36]} />
+          <meshStandardMaterial color="#b4532a" roughness={0.55} metalness={0.08} />
         </mesh>
-      ))}
+      )}
     </group>
   );
 }
 
-// Delicate floating open-page origami plane
-function OrigamiPage({
-  position,
-  rotation,
-  color,
-  speed = 1.5,
-}: {
-  position: [number, number, number];
-  rotation: [number, number, number];
-  color: string;
-  speed?: number;
-}) {
-  return (
-    <Float speed={speed} rotationIntensity={0.45} floatIntensity={0.42}>
-      <group position={position} rotation={rotation}>
-        <mesh position={[-0.28, 0.06, 0]} rotation={[0, 0, 0.36]}>
-          <boxGeometry args={[0.58, 0.02, 0.82]} />
-          <meshStandardMaterial color={color} roughness={0.6} transparent opacity={0.65} />
-        </mesh>
-        <mesh position={[0.28, 0.06, 0]} rotation={[0, 0, -0.36]}>
-          <boxGeometry args={[0.58, 0.02, 0.82]} />
-          <meshStandardMaterial color={color} roughness={0.6} transparent opacity={0.65} />
-        </mesh>
-      </group>
-    </Float>
-  );
-}
-
-function StudyWorld({
-  theme,
-  mouseRef,
-}: {
-  theme: 'dark' | 'light';
-  mouseRef: React.MutableRefObject<{ x: number; y: number }>;
-}) {
-  const rootRef = useRef<THREE.Group>(null);
+function BookStack({ theme }: { theme: 'dark' | 'light' }) {
+  const groupRef = useRef<THREE.Group>(null);
   const isDark = theme === 'dark';
 
-  useFrame((state, delta) => {
-    if (!rootRef.current) return;
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
-    const scrollFrac =
-      document.documentElement.scrollHeight > window.innerHeight
-        ? window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)
-        : 0;
-
-    rootRef.current.position.y = THREE.MathUtils.lerp(
-      rootRef.current.position.y,
-      scrollFrac * 1.4,
-      1 - Math.exp(-dt * 3)
-    );
-    rootRef.current.rotation.y = THREE.MathUtils.lerp(
-      rootRef.current.rotation.y,
-      mouseRef.current.x * 0.12 + Math.sin(t * 0.12) * 0.05,
-      1 - Math.exp(-dt * 3)
-    );
-    rootRef.current.rotation.x = THREE.MathUtils.lerp(
-      rootRef.current.rotation.x,
-      mouseRef.current.y * 0.07,
-      1 - Math.exp(-dt * 3)
-    );
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.25) * 0.12 - 0.42;
   });
 
   return (
-    <group ref={rootRef}>
-      {/* Floating tilted stack of colorful matte hardcover books — right side */}
-      <FloatingBook
-        position={[3.6, 1.35, -3.2]}
-        rotation={[0.25, -0.5, 0.14]}
-        coverColor={isDark ? '#b45309' : '#f59e0b'}
-        scale={0.78}
-        speed={1.0}
+    <group ref={groupRef} position={[0, -0.1, 0]}>
+      {/* Bottom volume — Deep Academic Pine */}
+      <LinenVolume
+        position={[0, -0.44, 0]}
+        rotationY={0.08}
+        width={2.15}
+        height={0.38}
+        depth={2.85}
+        coverColor={isDark ? '#1e4d45' : '#14453d'}
+        bandColor="#c9a86a"
         isDark={isDark}
       />
-      <FloatingBook
-        position={[3.95, 0.55, -2.6]}
-        rotation={[0.18, -0.18, -0.12]}
-        coverColor={isDark ? '#6d28d9' : '#8b5cf6'}
-        scale={0.68}
-        speed={1.3}
+      {/* Middle volume — Warm Archival Stone / Charcoal */}
+      <LinenVolume
+        position={[-0.06, -0.06, -0.04]}
+        rotationY={-0.16}
+        width={1.96}
+        height={0.36}
+        depth={2.6}
+        coverColor={isDark ? '#3a3530' : '#2d3742'}
+        bandColor="#d8cdb8"
         isDark={isDark}
       />
-      <FloatingBook
-        position={[-4.1, 1.65, -3.6]}
-        rotation={[0.22, 0.55, -0.15]}
-        coverColor={isDark ? '#047857' : '#34d399'}
-        scale={0.65}
-        speed={1.15}
+      {/* Top volume — Muted Terracotta Linen */}
+      <LinenVolume
+        position={[0.04, 0.29, 0.03]}
+        rotationY={0.22}
+        width={1.76}
+        height={0.32}
+        depth={2.32}
+        coverColor={isDark ? '#9a4933' : '#9c3d28'}
+        bandColor="#e4c890"
+        hasBookmark
         isDark={isDark}
       />
-      <FloatingBook
-        position={[-3.7, -1.75, -3.1]}
-        rotation={[-0.12, 0.35, 0.1]}
-        coverColor={isDark ? '#be123c' : '#fb7185'}
-        scale={0.6}
-        speed={1.4}
-        isDark={isDark}
-      />
-
-      {/* Open-page origami study sheets */}
-      <OrigamiPage
-        position={[1.9, 2.55, -4.1]}
-        rotation={[0.45, -0.4, 0.18]}
-        color={isDark ? '#fde68a' : '#fef3c7'}
-        speed={1.6}
-      />
-      <OrigamiPage
-        position={[-1.9, 2.2, -4.6]}
-        rotation={[0.32, 0.5, -0.2]}
-        color={isDark ? '#fecdd3' : '#ffe4e6'}
-        speed={1.35}
-      />
-
-      {/* Roadmap milestone staircase */}
-      <ProgressionStaircase isDark={isDark} />
-
-      {/* Warm desk-lamp dust motes (gentle bokeh discs, not sci-fi starfield) */}
-      <Float speed={0.8} floatIntensity={0.6} rotationIntensity={0.05}>
-        <mesh position={[2.8, 2.1, -2.9]}>
-          <sphereGeometry args={[0.11, 16, 16]} />
-          <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={isDark ? 1.2 : 0.3} transparent opacity={0.55} />
-        </mesh>
-        <mesh position={[-2.9, 0.4, -3.4]}>
-          <sphereGeometry args={[0.08, 16, 16]} />
-          <meshStandardMaterial color="#fb7185" emissive="#f43f5e" emissiveIntensity={isDark ? 1.0 : 0.25} transparent opacity={0.48} />
-        </mesh>
-        <mesh position={[0.8, -2.2, -3.6]}>
-          <sphereGeometry args={[0.09, 16, 16]} />
-          <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={isDark ? 1.0 : 0.25} transparent opacity={0.45} />
-        </mesh>
-      </Float>
+      {/* Small brass study compass weight resting neatly on top volume */}
+      <mesh position={[-0.22, 0.50, -0.18]} castShadow>
+        <cylinderGeometry args={[0.24, 0.26, 0.11, 32]} />
+        <meshStandardMaterial color="#b89858" metalness={0.78} roughness={0.3} />
+      </mesh>
+      <mesh position={[-0.22, 0.565, -0.18]}>
+        <ringGeometry args={[0.14, 0.17, 32]} />
+        <meshStandardMaterial color="#2c241b" side={THREE.DoubleSide} roughness={0.5} />
+      </mesh>
     </group>
   );
 }
 
-export function StudyScene3D({ theme, enabled }: StudyScene3DProps) {
+export function StudySpecimen3D({ theme }: Specimen3DProps) {
   const [ready, setReady] = useState(true);
-  const mouseRef = useRef({ x: 0, y: 0 });
+  const isDark = theme === 'dark';
 
   useEffect(() => {
     try {
@@ -251,32 +160,56 @@ export function StudyScene3D({ theme, enabled }: StudyScene3DProps) {
     }
   }, []);
 
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    return () => window.removeEventListener('mousemove', onMove);
-  }, []);
+  const fallback = (
+    <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
+      <div className="font-serif-display text-4xl italic sc-ink">Vol. I–III</div>
+      <div className="mt-2 font-mono-tech text-[11px] uppercase tracking-[0.18em] sc-ink-muted">
+        Curated Curriculum
+      </div>
+    </div>
+  );
 
-  if (!enabled || !ready) return null;
+  if (!ready) return fallback;
 
   return (
-    <SceneBoundary>
-      <div className="no-print pointer-events-none fixed inset-0 z-0 opacity-85" aria-hidden="true">
-        <Canvas
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 0, 7.4], fov: 42, near: 0.1, far: 45 }}
-          gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-        >
-          <ambientLight intensity={theme === 'dark' ? 0.55 : 0.9} />
-          <directionalLight position={[5, 8, 6]} intensity={theme === 'dark' ? 1.5 : 1.3} color="#fef3c7" />
-          <directionalLight position={[-6, -3, 4]} intensity={theme === 'dark' ? 0.75 : 0.5} color="#c4b5fd" />
-          <pointLight position={[4, 2, -1]} intensity={1.1} color="#f59e0b" distance={20} />
-          <StudyWorld theme={theme} mouseRef={mouseRef} />
-        </Canvas>
-      </div>
+    <SceneBoundary fallback={fallback}>
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        camera={{ position: [4.1, 2.95, 4.65], fov: 33, near: 0.1, far: 40 }}
+        className="h-full w-full cursor-grab active:cursor-grabbing"
+        gl={{ antialias: true, alpha: true }}
+      >
+        {/* Warm gallery directional daylight */}
+        <ambientLight intensity={isDark ? 0.65 : 0.95} color="#fff9f0" />
+        <directionalLight
+          position={[4.5, 6.5, 4.5]}
+          intensity={isDark ? 1.8 : 2.1}
+          color="#fff4e0"
+          castShadow
+          shadow-mapSize={[512, 512]}
+        />
+        <directionalLight position={[-4, 2, -3]} intensity={0.65} color={isDark ? '#88b5a7' : '#d6e3df'} />
+
+        <BookStack theme={theme} />
+
+        <ContactShadows
+          position={[0, -0.64, 0]}
+          opacity={isDark ? 0.45 : 0.28}
+          scale={7.5}
+          blur={2.4}
+          far={3}
+          color={isDark ? '#000000' : '#3a3328'}
+        />
+
+        <OrbitControls
+          enableZoom={false}
+          enablePan={false}
+          autoRotate={false}
+          minPolarAngle={Math.PI * 0.22}
+          maxPolarAngle={Math.PI * 0.46}
+        />
+      </Canvas>
     </SceneBoundary>
   );
 }

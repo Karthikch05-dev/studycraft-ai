@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Columns3, Compass, List, Search, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Columns3, List, Search, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
-import { StudyScene3D } from './components/StudyScene3D';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
 import { StatsStrip } from './components/StatsStrip';
@@ -34,8 +33,8 @@ import {
 
 const STORAGE_KEY = 'studycraft_plans_v3';
 const LEGACY_STORAGE_KEY = 'studycraft_plans_v2';
-const ACTIVE_KEY = 'studycraft_active_plan_v3';
-const THEME_KEY = 'studycraft_theme_v3';
+const ACTIVE_KEY = 'studycraft_active_plan_v4';
+const THEME_KEY = 'studycraft_theme_v4';
 
 function loadInitialPlans(): StudyPlan[] {
   try {
@@ -55,13 +54,13 @@ export default function App() {
     const saved = localStorage.getItem(ACTIVE_KEY);
     const list = loadInitialPlans();
     if (saved && list.some((p) => p.id === saved)) return saved;
-    return null; // Start on the vibrant Roadmap Hub by default so users can search AI Engineer / languages right away!
+    return null;
   });
+  // Default to warm Archival Paper Light mode — unmistakably human-designed & calm
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'light' ? 'light' : 'dark';
+    return saved === 'dark' ? 'dark' : 'light';
   });
-  const [scene3D, setScene3D] = useState(true);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -74,7 +73,6 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirmDeletePlan, setConfirmDeletePlan] = useState(false);
 
-  // Focus timer state
   const [timerOpen, setTimerOpen] = useState(false);
   const [timerMode, setTimerMode] = useState<'25' | '50' | '5'>('25');
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
@@ -119,9 +117,9 @@ export default function App() {
                   : p
               )
             );
-            showToast(`Logged ${addMins} focus minutes!`);
+            showToast(`Logged ${addMins} focus minutes`);
           } else {
-            showToast('Break complete — ready for next session.');
+            showToast('Break complete');
           }
           return Number(timerMode) * 60;
         }
@@ -147,6 +145,7 @@ export default function App() {
   const activateNewPlan = (newPlan: StudyPlan, label: string) => {
     setPlans((prev) => [newPlan, ...prev]);
     setActivePlanId(newPlan.id);
+    setConfirmDeletePlan(false);
     setStatusFilter('all');
     setSubjectFilter('all');
     setSearchQuery('');
@@ -160,31 +159,27 @@ export default function App() {
       const idToken = await getIdTokenOrNull(user);
       const newPlan = await generateRoadmap(input, idToken);
       setBuilderOpen(false);
-      activateNewPlan(
-        newPlan,
-        newPlan.source === 'curated'
-          ? `Loaded ${newPlan.exam} roadmap (${newPlan.duration} days)`
-          : newPlan.source === 'smart-local'
-            ? `Created ${newPlan.duration}-day roadmap (Smart Planner)`
-            : `Created ${newPlan.duration}-day roadmap (${newPlan.source.toUpperCase()} AI)`
-      );
+      activateNewPlan(newPlan, `Opened ${newPlan.exam} (${newPlan.duration} days)`);
     } finally {
       setGenerating(false);
     }
   };
 
   const handleSelectTrack = (track: RoadmapTrack) => {
-    const existing = plans.find((p) => p.exam.toLowerCase() === track.title.toLowerCase() && p.source === 'curated');
+    const existing = plans.find(
+      (p) => p.exam.toLowerCase() === track.title.toLowerCase() && p.source === 'curated'
+    );
     if (existing) {
       setActivePlanId(existing.id);
+      setConfirmDeletePlan(false);
       setStatusFilter('all');
       setSubjectFilter('all');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(`Resumed ${existing.exam} roadmap`);
+      showToast(`Resumed ${existing.exam}`);
       return;
     }
     const plan = trackToPlan(track);
-    activateNewPlan(plan, `Loaded ${track.title} roadmap with YouTube & HackerRank links`);
+    activateNewPlan(plan, `Loaded ${track.title} roadmap`);
   };
 
   const handleQuickSearchGenerate = async (query: string) => {
@@ -207,10 +202,7 @@ export default function App() {
       ...plan,
       days: plan.days.map((d) =>
         d.id === dayId
-          ? {
-              ...d,
-              tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)),
-            }
+          ? { ...d, tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)) }
           : d
       ),
     }));
@@ -220,9 +212,7 @@ export default function App() {
     updateActivePlan((plan) => ({
       ...plan,
       days: plan.days.map((d) =>
-        d.id === dayId
-          ? { ...d, tasks: [...d.tasks, { id: uid('task'), text, done: false }] }
-          : d
+        d.id === dayId ? { ...d, tasks: [...d.tasks, { id: uid('task'), text, done: false }] } : d
       ),
     }));
   };
@@ -244,7 +234,7 @@ export default function App() {
         .map((d, idx) => ({ ...d, day: idx + 1 }));
       return { ...plan, duration: nextDays.length, days: nextDays };
     });
-    showToast('Day removed from roadmap');
+    showToast('Day removed');
   };
 
   const handleClearCompletedTasks = () => {
@@ -265,9 +255,7 @@ export default function App() {
         const done = p.days.reduce((s, d) => s + d.tasks.filter((t) => t.done).length, 0);
         return !(total > 0 && done === total);
       });
-      if (activePlanId && !next.some((p) => p.id === activePlanId)) {
-        setActivePlanId(next[0]?.id ?? null);
-      }
+      if (activePlanId && !next.some((p) => p.id === activePlanId)) setActivePlanId(null);
       return next;
     });
     showToast('Cleared completed plans');
@@ -329,331 +317,320 @@ export default function App() {
   }, [filteredDays]);
 
   return (
-    <div className="relative min-h-screen text-[var(--ink)]">
-      {/* Live atmospheric 3D knowledge constellation backdrop */}
-      <StudyScene3D theme={theme} enabled={scene3D} />
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <Navbar
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onNewPlan={() => setBuilderOpen(true)}
+        onExploreHub={() => {
+          setActivePlanId(null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
+        savedCount={plans.length}
+        timerOpen={timerOpen}
+        timerRunning={timerRunning}
+        timerLabel={formatTimer(secondsLeft)}
+        onToggleTimer={() => setTimerOpen((o) => !o)}
+        user={user}
+        hasActivePlan={Boolean(activePlan)}
+        onSignIn={async () => {
+          try {
+            await signInGoogle();
+            showToast('Signed in with Google');
+          } catch {
+            showToast('Sign-in cancelled');
+          }
+        }}
+        onSignOut={async () => {
+          await signOutUser();
+          showToast('Signed out');
+        }}
+      />
 
-      <div className="relative z-10">
-        <Navbar
-          theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      <div className="mx-auto flex max-w-[1440px]">
+        <Sidebar
+          open={sidebarOpen}
+          plans={plans}
+          activePlanId={activePlan?.id ?? null}
+          onSelectPlan={(id) => {
+            setActivePlanId(id);
+            setConfirmDeletePlan(false);
+            setStatusFilter('all');
+            setSubjectFilter('all');
+          }}
+          onDeletePlan={handleDeletePlan}
+          onClearCompletedPlans={handleClearCompletedPlans}
           onNewPlan={() => setBuilderOpen(true)}
-          onExploreHub={() => {
-            setActivePlanId(null);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onToggleSidebar={() => setSidebarOpen((o) => !o)}
-          scene3D={scene3D}
-          onToggle3D={() => setScene3D((v) => !v)}
-          timerOpen={timerOpen}
-          timerRunning={timerRunning}
-          timerLabel={formatTimer(secondsLeft)}
-          onToggleTimer={() => setTimerOpen((o) => !o)}
-          user={user}
-          hasActivePlan={Boolean(activePlan)}
-          onSignIn={async () => {
-            try {
-              await signInGoogle();
-              showToast('Signed in with Google');
-            } catch {
-              showToast('Sign-in cancelled or unavailable');
-            }
-          }}
-          onSignOut={async () => {
-            await signOutUser();
-            showToast('Signed out');
-          }}
+          onClose={() => setSidebarOpen(false)}
         />
 
-        <div className="mx-auto flex max-w-[1440px]">
-          <Sidebar
-            open={sidebarOpen}
-            plans={plans}
-            activePlanId={activePlan?.id ?? null}
-            onSelectPlan={(id) => {
-              setActivePlanId(id);
-              setConfirmDeletePlan(false);
-              setStatusFilter('all');
-              setSubjectFilter('all');
-            }}
-            onDeletePlan={handleDeletePlan}
-            onClearCompletedPlans={handleClearCompletedPlans}
-            onNewPlan={() => setBuilderOpen(true)}
-            onClose={() => setSidebarOpen(false)}
-          />
+        <main className="min-w-0 flex-1">
+          {!activePlan ? (
+            <EmptyWorkspace
+              theme={theme}
+              onOpenBuilder={() => setBuilderOpen(true)}
+              onSelectTemplate={handleSelectTemplate}
+              onSelectTrack={handleSelectTrack}
+              onQuickSearchGenerate={handleQuickSearchGenerate}
+            />
+          ) : (
+            <div className="animate-fade-up mx-auto max-w-5xl space-y-6 px-5 py-10 sm:px-8">
+              {/* Breadcrumb */}
+              <button
+                type="button"
+                onClick={() => setActivePlanId(null)}
+                className="no-print inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase tracking-[0.14em] sc-ink-muted transition hover:text-[var(--accent)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>All roadmaps</span>
+              </button>
 
-          <main className="min-w-0 flex-1">
-            {!activePlan ? (
-              <EmptyWorkspace
-                onOpenBuilder={() => setBuilderOpen(true)}
-                onSelectTemplate={handleSelectTemplate}
-                onSelectTrack={handleSelectTrack}
-                onQuickSearchGenerate={handleQuickSearchGenerate}
-              />
-            ) : (
-              <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-                {/* Plan header */}
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs sc-ink-muted">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/12 px-2.5 py-0.5 font-mono-tech text-[10px] text-amber-700 dark:text-amber-300">
-                        <Sparkles className="h-3 w-3" />
-                        {activePlan.source === 'curated'
-                          ? 'Curated Track'
-                          : activePlan.source === 'smart-local'
-                            ? 'Smart Planner'
-                            : `${activePlan.source.toUpperCase()} AI`}
-                      </span>
-                      <span>{activePlan.duration} days</span>
-                      <span>·</span>
-                      <span>{activePlan.dailyHours} hrs/day</span>
-                      <span>·</span>
-                      <span className="capitalize">{activePlan.level}</span>
-                    </div>
-                    <h1 className="mt-2 text-2xl font-bold tracking-tight sc-ink sm:text-3xl">
-                      {activePlan.exam}
-                    </h1>
-                    {activePlan.goal && (
-                      <p className="mt-1 text-sm sc-ink-secondary">{activePlan.goal}</p>
-                    )}
+              {/* Syllabus header */}
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b sc-rule pb-6">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted">
+                    <span className="text-[var(--accent)]">
+                      {activePlan.source === 'curated'
+                        ? 'Curated Syllabus'
+                        : activePlan.source === 'smart-local'
+                          ? 'Generated Plan'
+                          : `${activePlan.source.toUpperCase()} AI`}
+                    </span>
+                    <span>·</span>
+                    <span>{activePlan.duration} days</span>
+                    <span>·</span>
+                    <span>{activePlan.dailyHours} hrs/day</span>
+                    <span>·</span>
+                    <span>{activePlan.level}</span>
                   </div>
+                  <h1 className="font-serif-display mt-2 text-4xl leading-none sc-ink sm:text-5xl">
+                    {activePlan.exam}
+                  </h1>
+                  {activePlan.goal && (
+                    <p className="mt-2.5 max-w-2xl text-sm sc-ink-secondary">{activePlan.goal}</p>
+                  )}
+                </div>
 
-                  <div className="no-print flex flex-wrap items-center gap-2">
+                <div className="no-print flex flex-wrap items-center gap-2">
+                  <ExportMenu plan={activePlan} />
+
+                  {confirmDeletePlan ? (
+                    <div className="flex items-center gap-1.5 border border-[var(--danger)]/50 bg-[var(--danger-soft)] px-2.5 py-1">
+                      <span className="text-xs text-[var(--danger)]">Delete?</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePlan(activePlan.id)}
+                        className="rounded-sm bg-[var(--danger)] px-2 py-0.5 text-[11px] font-medium text-white"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeletePlan(false)}
+                        className="px-1.5 py-0.5 text-[11px] sc-ink-secondary hover:sc-ink"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      onClick={() => setActivePlanId(null)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border sc-border px-3 py-1.5 text-xs font-medium sc-ink-secondary transition hover:border-amber-400/50 hover:sc-ink sm:hidden"
+                      onClick={() => setConfirmDeletePlan(true)}
+                      className="inline-flex items-center gap-1.5 rounded-sm border sc-rule px-3 py-1.5 text-xs font-medium sc-ink-secondary transition hover:border-[var(--danger)] hover:bg-[var(--danger-soft)] hover:text-[var(--danger)]"
                     >
-                      <Compass className="h-3.5 w-3.5 text-amber-500" />
-                      <span>All</span>
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete</span>
                     </button>
+                  )}
+                </div>
+              </div>
 
-                    <ExportMenu plan={activePlan} />
+              <StatsStrip plan={activePlan} />
 
-                    {confirmDeletePlan ? (
-                      <div className="flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1">
-                        <span className="text-xs text-rose-500">Delete?</span>
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePlan(activePlan.id)}
-                          className="rounded bg-rose-500 px-2 py-0.5 text-[11px] font-semibold text-white transition hover:bg-rose-400"
-                        >
-                          Yes
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeletePlan(false)}
-                          className="rounded px-1.5 py-0.5 text-[11px] sc-ink-secondary hover:sc-ink"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeletePlan(true)}
-                        title="Delete this roadmap"
-                        className="inline-flex items-center gap-1.5 rounded-lg border sc-border px-3 py-1.5 text-xs font-medium sc-ink-secondary transition hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-500"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    )}
-                  </div>
+              {/* Toolbar */}
+              <div className="no-print flex flex-col justify-between gap-4 border-b sc-rule pb-4 sm:flex-row sm:items-center">
+                <div className="flex flex-wrap items-center gap-5">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'pending', label: 'Pending' },
+                      { id: 'done', label: 'Done' },
+                      { id: 'revision', label: 'Revision' },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setStatusFilter(f.id)}
+                      className={`border-b-2 pb-1 text-xs transition ${
+                        statusFilter === f.id
+                          ? 'border-[var(--accent)] font-medium sc-ink'
+                          : 'border-transparent sc-ink-muted hover:sc-ink'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+
+                  {subjectOptions.length > 1 && (
+                    <select
+                      value={subjectFilter}
+                      onChange={(e) => setSubjectFilter(e.target.value)}
+                      aria-label="Filter by topic"
+                      className="border sc-rule bg-[var(--surface)] px-2.5 py-1 text-xs sc-ink-secondary focus:outline-none"
+                    >
+                      <option value="all">All topics</option>
+                      {subjectOptions.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
 
-                <StatsStrip plan={activePlan} />
+                <div className="flex flex-wrap items-center gap-2">
+                  {activePlan.days.some((d) => d.tasks.some((t) => t.done)) && (
+                    <button
+                      type="button"
+                      onClick={handleClearCompletedTasks}
+                      className="inline-flex items-center gap-1 rounded-sm border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-2.5 py-1.5 text-xs font-medium text-[var(--danger)] transition hover:opacity-90"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      <span>Clear done</span>
+                    </button>
+                  )}
 
-                {/* Toolbar */}
-                <div className="no-print flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="relative flex-1 sm:w-44 sm:flex-initial">
+                    <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 sc-ink-muted" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Filter days…"
+                      className="w-full rounded-sm border sc-rule bg-[var(--surface)] py-1.5 pl-8 pr-2.5 text-xs sc-ink placeholder:sc-ink-muted focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex border sc-rule">
                     {(
                       [
-                        { id: 'all', label: 'All' },
-                        { id: 'pending', label: 'Pending' },
-                        { id: 'done', label: 'Done' },
-                        { id: 'revision', label: 'Revision & Mock' },
+                        { id: 'list', icon: List, label: 'List view' },
+                        { id: 'board', icon: Columns3, label: 'Grid view' },
+                        { id: 'week', icon: CalendarDays, label: 'Week view' },
                       ] as const
-                    ).map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setStatusFilter(f.id)}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                          statusFilter === f.id
-                            ? 'border-amber-400/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                            : 'sc-border sc-ink-secondary hover:sc-ink'
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
-
-                    {subjectOptions.length > 1 && (
-                      <select
-                        value={subjectFilter}
-                        onChange={(e) => setSubjectFilter(e.target.value)}
-                        aria-label="Filter by subject"
-                        className="sc-surface-muted rounded-lg border sc-border px-2.5 py-1 text-xs sc-ink-secondary focus:outline-none"
-                      >
-                        <option value="all">All topics</option>
-                        {subjectOptions.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {activePlan.days.some((d) => d.tasks.some((t) => t.done)) && (
-                      <button
-                        type="button"
-                        onClick={handleClearCompletedTasks}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-500 transition hover:bg-rose-500/20"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Clear done</span>
-                      </button>
-                    )}
-
-                    <div className="relative flex-1 sm:w-48 sm:flex-initial">
-                      <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 sc-ink-muted" />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search days…"
-                        className="sc-surface-muted w-full rounded-lg border sc-border py-1.5 pl-8 pr-3 text-xs sc-ink placeholder:sc-ink-muted focus:border-sky-400 focus:outline-none"
-                      />
-                    </div>
-
-                    <div className="flex rounded-lg border sc-border p-0.5">
-                      {(
-                        [
-                          { id: 'list', icon: List, label: 'List view' },
-                          { id: 'board', icon: Columns3, label: 'Grid view' },
-                          { id: 'week', icon: CalendarDays, label: 'Week view' },
-                        ] as const
-                      ).map((v) => {
-                        const Icon = v.icon;
-                        return (
-                          <button
-                            key={v.id}
-                            type="button"
-                            onClick={() => setViewMode(v.id)}
-                            aria-label={v.label}
-                            title={v.label}
-                            className={`rounded-md p-1.5 transition ${
-                              viewMode === v.id
-                                ? 'sc-surface-muted sc-ink'
-                                : 'sc-ink-muted hover:sc-ink'
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                          </button>
-                        );
-                      })}
-                    </div>
+                    ).map((v, i) => {
+                      const Icon = v.icon;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => setViewMode(v.id)}
+                          aria-label={v.label}
+                          title={v.label}
+                          className={`p-1.5 transition ${i > 0 ? 'border-l sc-rule' : ''} ${
+                            viewMode === v.id
+                              ? 'bg-[var(--bg-subtle)] sc-ink'
+                              : 'sc-ink-muted hover:sc-ink'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-
-                {/* Days */}
-                {filteredDays.length === 0 ? (
-                  <div className="sc-card rounded-2xl py-12 text-center text-sm sc-ink-muted">
-                    No days match the current filters.
-                  </div>
-                ) : viewMode === 'week' ? (
-                  <div className="space-y-8">
-                    {weeks.map(([weekNum, wDays]) => (
-                      <div key={weekNum}>
-                        <div className="mb-3 font-mono-tech text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-300">
-                          Week {weekNum}
-                        </div>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {wDays.map((day) => (
-                            <DayCard
-                              key={day.id}
-                              day={day}
-                              startDate={activePlan.startDate}
-                              compact
-                              onToggleTask={handleToggleTask}
-                              onAddTask={handleAddTask}
-                              onDeleteTask={handleDeleteTask}
-                              onDeleteDay={handleDeleteDay}
-                              onUpdateNotes={handleUpdateNotes}
-                              onFocusDay={handleFocusDay}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div
-                    className={
-                      viewMode === 'board'
-                        ? 'grid gap-4 md:grid-cols-2'
-                        : 'space-y-4'
-                    }
-                  >
-                    {filteredDays.map((day) => (
-                      <DayCard
-                        key={day.id}
-                        day={day}
-                        startDate={activePlan.startDate}
-                        compact={viewMode === 'board'}
-                        onToggleTask={handleToggleTask}
-                        onAddTask={handleAddTask}
-                        onDeleteTask={handleDeleteTask}
-                        onDeleteDay={handleDeleteDay}
-                        onUpdateNotes={handleUpdateNotes}
-                        onFocusDay={handleFocusDay}
-                      />
-                    ))}
-                  </div>
-                )}
               </div>
-            )}
-          </main>
-        </div>
 
-        <PlanBuilder
-          open={builderOpen}
-          generating={generating}
-          onClose={() => setBuilderOpen(false)}
-          onGenerate={handleGenerate}
-        />
-
-        <FocusTimer
-          open={timerOpen}
-          running={timerRunning}
-          secondsLeft={secondsLeft}
-          mode={timerMode}
-          activeLabel={timerLabel}
-          onSelectMode={(m) => {
-            setTimerRunning(false);
-            setTimerMode(m);
-            setSecondsLeft(Number(m) * 60);
-          }}
-          onToggleRun={() => setTimerRunning((r) => !r)}
-          onReset={() => {
-            setTimerRunning(false);
-            setSecondsLeft(Number(timerMode) * 60);
-          }}
-          onClose={() => setTimerOpen(false)}
-        />
-
-        {toast && (
-          <div
-            className="no-print sc-card-solid fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-sky-400/35 px-4 py-2 text-xs font-medium sc-ink shadow-xl"
-            role="status"
-          >
-            {toast}
-          </div>
-        )}
+              {/* Day Ledger */}
+              {filteredDays.length === 0 ? (
+                <div className="sc-sheet py-12 text-center text-sm sc-ink-muted">
+                  No days match the current filters.
+                </div>
+              ) : viewMode === 'week' ? (
+                <div className="space-y-10">
+                  {weeks.map(([weekNum, wDays]) => (
+                    <div key={weekNum}>
+                      <div className="mb-3 font-mono-tech text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--accent)]">
+                        Week {String(weekNum).padStart(2, '0')}
+                      </div>
+                      <div className="grid gap-4 md:grid-cols-2">
+                        {wDays.map((day) => (
+                          <DayCard
+                            key={day.id}
+                            day={day}
+                            startDate={activePlan.startDate}
+                            compact
+                            onToggleTask={handleToggleTask}
+                            onAddTask={handleAddTask}
+                            onDeleteTask={handleDeleteTask}
+                            onDeleteDay={handleDeleteDay}
+                            onUpdateNotes={handleUpdateNotes}
+                            onFocusDay={handleFocusDay}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={viewMode === 'board' ? 'grid gap-4 md:grid-cols-2' : 'space-y-4'}>
+                  {filteredDays.map((day) => (
+                    <DayCard
+                      key={day.id}
+                      day={day}
+                      startDate={activePlan.startDate}
+                      compact={viewMode === 'board'}
+                      onToggleTask={handleToggleTask}
+                      onAddTask={handleAddTask}
+                      onDeleteTask={handleDeleteTask}
+                      onDeleteDay={handleDeleteDay}
+                      onUpdateNotes={handleUpdateNotes}
+                      onFocusDay={handleFocusDay}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </main>
       </div>
+
+      <PlanBuilder
+        open={builderOpen}
+        generating={generating}
+        onClose={() => setBuilderOpen(false)}
+        onGenerate={handleGenerate}
+      />
+
+      <FocusTimer
+        open={timerOpen}
+        running={timerRunning}
+        secondsLeft={secondsLeft}
+        mode={timerMode}
+        activeLabel={timerLabel}
+        onSelectMode={(m) => {
+          setTimerRunning(false);
+          setTimerMode(m);
+          setSecondsLeft(Number(m) * 60);
+        }}
+        onToggleRun={() => setTimerRunning((r) => !r)}
+        onReset={() => {
+          setTimerRunning(false);
+          setSecondsLeft(Number(timerMode) * 60);
+        }}
+        onClose={() => setTimerOpen(false)}
+      />
+
+      {toast && (
+        <div
+          className="no-print fixed bottom-5 left-1/2 z-50 -translate-x-1/2 border sc-rule bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg"
+          role="status"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

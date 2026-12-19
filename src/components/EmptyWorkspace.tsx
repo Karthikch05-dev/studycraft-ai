@@ -1,14 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  BookOpen,
-  Code2,
-  Compass,
-  GraduationCap,
-  Search,
-  Sparkles,
-  Youtube,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import type { PlanTemplate, RoadmapTrack } from '../types';
 import {
   CAREER_TRACKS,
@@ -17,8 +8,10 @@ import {
   findMatchingTrack,
 } from '../data/roadmaps';
 import { QUICK_TEMPLATES } from '../utils/planner';
+import { StudySpecimen3D } from './StudyScene3D';
 
 interface EmptyWorkspaceProps {
+  theme: 'dark' | 'light';
   onOpenBuilder: () => void;
   onSelectTemplate: (tpl: PlanTemplate) => void;
   onSelectTrack: (track: RoadmapTrack) => void;
@@ -27,20 +20,19 @@ interface EmptyWorkspaceProps {
 
 type HubTab = 'careers' | 'languages' | 'exams';
 
-const QUICK_CHIPS = [
+const QUICK_LINKS = [
   'AI Engineer',
   'Python',
   'JavaScript',
   'C++',
   'Java',
   'Rust',
-  'Go',
-  'DSA & Coding Interviews',
-  'Full-Stack Developer',
   'SQL',
+  'DSA',
 ];
 
 export function EmptyWorkspace({
+  theme,
   onOpenBuilder,
   onSelectTemplate,
   onSelectTrack,
@@ -73,231 +65,293 @@ export function EmptyWorkspace({
       return;
     }
     const matched = findMatchingTrack(text);
-    if (matched) {
-      onSelectTrack(matched);
-    } else {
-      onQuickSearchGenerate(text);
-    }
+    if (matched) onSelectTrack(matched);
+    else onQuickSearchGenerate(text);
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      {/* Hero section */}
-      <div className="max-w-3xl">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-600/35 bg-amber-500/15 px-3.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>17 Coding Languages · 11 Career Roadmaps · YouTube &amp; HackerRank Links</span>
-        </div>
-
-        <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sc-ink sm:text-5xl lg:text-6xl">
-          Learn any skill with a{' '}
-          <span className="sc-gradient-text">3D interactive roadmap.</span>
-        </h1>
-
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed sc-ink-secondary sm:text-base">
-          Type a role like <strong className="sc-ink">AI Engineer</strong>, any coding language like{' '}
-          <strong className="sc-ink">Python</strong> or <strong className="sc-ink">Rust</strong>, or
-          your next exam — get a structured day-by-day plan packed with curated{' '}
-          <strong className="sc-ink">YouTube</strong> tutorials,{' '}
-          <strong className="sc-ink">HackerRank</strong> practice tracks, checklists, notes, and a
-          focus timer.
-        </p>
-
-        {/* Instant smart search bar */}
-        <form onSubmit={handleSubmit} className="relative mt-8 max-w-2xl">
-          <div className="sc-card flex items-center gap-2 rounded-2xl p-2 focus-within:border-sky-400/60">
-            <Search className="ml-2.5 h-4 w-4 shrink-0 sc-ink-muted" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder='Try "AI Engineer", "Python", "Rust", "SQL", or "GATE CSE"…'
-              aria-label="Search or generate a study roadmap"
-              className="w-full bg-transparent px-1 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="sc-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold sm:px-5 sm:text-sm"
-            >
-              <span>Generate</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+    <div className="animate-fade-up overflow-x-clip">
+      {/* Asymmetric Editorial Hero */}
+      <section className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-10 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:pb-24 lg:pt-14">
+        {/* Left: Typography + Search */}
+        <div className="min-w-0 lg:col-span-7">
+          <div className="font-mono-tech text-[11px] uppercase tracking-[0.18em] sc-ink-muted">
+            Curriculum Studio · Free &amp; Local-First
           </div>
 
-          {/* Live autocomplete dropdown */}
-          {suggestions.length > 0 && (
-            <div className="sc-card-solid absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl p-1.5 shadow-2xl">
-              {suggestions.map((track) => (
+          <h1 className="font-serif-display mt-5 text-[2.65rem] leading-[1.04] sc-ink sm:text-[4.4rem] lg:text-[5rem]">
+            Study plans built with{' '}
+            <span className="italic text-[var(--accent)]">editorial clarity.</span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-[15px] leading-[1.7] sc-ink-secondary sm:text-base">
+            Structured day-by-day roadmaps for 17 programming languages, 11 engineering career
+            tracks, and major exams. Every day includes curated YouTube lessons, HackerRank
+            practice links, official docs, notes, and a quiet focus timer.
+          </p>
+
+          {/* Clean architectural search bar */}
+          <form onSubmit={handleSubmit} className="relative mt-8 w-full max-w-xl">
+            <div className="sc-sheet flex w-full items-stretch overflow-hidden rounded-sm focus-within:border-[var(--accent)]">
+              <div className="flex shrink-0 items-center pl-3.5 sc-ink-muted">
+                <Search className="h-4 w-4" />
+              </div>
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="AI Engineer, Python, Rust…"
+                aria-label="Search or generate a study roadmap"
+                className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm sc-ink placeholder:sc-ink-muted focus:outline-none sm:py-3.5"
+              />
+              <button
+                type="submit"
+                className="sc-accent-btn inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 text-xs font-medium tracking-wide sm:gap-2 sm:px-5"
+              >
+                <span>Open</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {suggestions.length > 0 && (
+              <div className="sc-sheet absolute inset-x-0 top-full z-30 mt-1 divide-y sc-rule shadow-lg">
+                {suggestions.map((track) => (
+                  <button
+                    key={track.id}
+                    type="button"
+                    onClick={() => onSelectTrack(track)}
+                    className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition hover:bg-[var(--bg-subtle)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium sc-ink">{track.title}</div>
+                      <div className="truncate text-xs sc-ink-muted">{track.shortDesc}</div>
+                    </div>
+                    <span className="shrink-0 font-mono-tech text-[10px] uppercase tracking-wider sc-ink-muted">
+                      {track.modules.length}d
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </form>
+
+          {/* Understated underline index links */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted">
+              Quick open:
+            </span>
+            {QUICK_LINKS.map((label) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  const match = findMatchingTrack(label);
+                  if (match) onSelectTrack(match);
+                  else onQuickSearchGenerate(label);
+                }}
+                className="border-b border-transparent pb-0.5 sc-ink-secondary transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Framed interactive 3D linen book stack specimen */}
+        <div className="min-w-0 lg:col-span-5">
+          <div className="sc-linen overflow-hidden border sc-rule">
+            <div className="h-[260px] w-full sm:h-[360px]">
+              <StudySpecimen3D theme={theme} />
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t sc-rule px-4 py-2.5 font-mono-tech text-[10px] uppercase tracking-[0.12em] sc-ink-muted">
+              <span className="truncate">Fig. 01 — Linen Volumes</span>
+              <span className="shrink-0">Drag to rotate</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Curriculum Index Section */}
+      <section className="border-t sc-rule bg-[var(--surface)]/50">
+        <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20">
+          {/* Underline tab bar */}
+          <div className="flex flex-col justify-between gap-6 border-b sc-rule pb-5 sm:flex-row sm:items-end">
+            <div>
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] sc-ink-muted">
+                Complete Directory
+              </div>
+              <h2 className="font-serif-display mt-2 text-3xl sc-ink sm:text-4xl">
+                Curriculum Index
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6">
+              {(
+                [
+                  { id: 'careers', label: 'Career Roles', count: CAREER_TRACKS.length },
+                  { id: 'languages', label: 'Coding Languages', count: LANGUAGE_TRACKS.length },
+                  { id: 'exams', label: 'Exam Sprints', count: QUICK_TEMPLATES.length },
+                ] as const
+              ).map((t) => {
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`pb-1.5 text-sm transition ${
+                      active
+                        ? 'border-b-2 border-[var(--accent)] font-medium sc-ink'
+                        : 'border-b-2 border-transparent sc-ink-muted hover:sc-ink'
+                    }`}
+                  >
+                    {t.label}{' '}
+                    <span className="font-mono-tech text-[11px] opacity-70">{t.count}</span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={onOpenBuilder}
+                className="pb-1.5 text-sm font-medium text-[var(--accent)] transition hover:underline"
+              >
+                + Custom
+              </button>
+            </div>
+          </div>
+
+          {/* Career Roles: 2-column ruled editorial ledger */}
+          {tab === 'careers' && (
+            <div className="grid border-x sc-rule md:grid-cols-2">
+              {CAREER_TRACKS.map((track, idx) => (
                 <button
                   key={track.id}
                   type="button"
                   onClick={() => onSelectTrack(track)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[var(--surface-muted)]"
+                  className="group flex flex-col justify-between border-b sc-rule p-6 text-left transition hover:bg-[var(--surface-hover)] md:odd:border-r"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: track.accent }}
-                    />
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-medium sc-ink">{track.title}</div>
-                      <div className="truncate text-xs sc-ink-muted">{track.shortDesc}</div>
+                  <div>
+                    <div className="flex items-center justify-between font-mono-tech text-[11px] sc-ink-muted">
+                      <span>{String(idx + 1).padStart(2, '0')}</span>
+                      <span>
+                        {track.modules.length} days · {track.defaultHours}h/day ·{' '}
+                        <span className="capitalize">{track.level}</span>
+                      </span>
                     </div>
+                    <h3 className="font-serif-display mt-3 text-[1.85rem] leading-tight sc-ink transition group-hover:text-[var(--accent)]">
+                      {track.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed sc-ink-secondary">
+                      {track.shortDesc}
+                    </p>
                   </div>
-                  <span className="shrink-0 font-mono-tech text-[10px] sc-ink-muted">
-                    {track.badge}
-                  </span>
+
+                  <div className="mt-5 flex items-center justify-between pt-3 font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+                    <span>YouTube · HackerRank · Docs</span>
+                    <span className="inline-flex items-center gap-1 text-[var(--ink)] transition group-hover:text-[var(--accent)]">
+                      Open <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
           )}
-        </form>
 
-        {/* Quick-try chips */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] sc-ink-muted">Popular:</span>
-          {QUICK_CHIPS.map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                const match = findMatchingTrack(label);
-                if (match) onSelectTrack(match);
-                else onQuickSearchGenerate(label);
-              }}
-              className="rounded-full border sc-border sc-surface-muted px-3 py-1 text-xs sc-ink-secondary transition hover:border-sky-400/50 hover:sc-ink"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Category tabs */}
-      <div className="mt-14">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b sc-border pb-3">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: 'careers', label: 'Career Roles', count: CAREER_TRACKS.length, icon: Compass },
-                { id: 'languages', label: 'Coding Languages', count: LANGUAGE_TRACKS.length, icon: Code2 },
-                { id: 'exams', label: 'Exam Templates', count: QUICK_TEMPLATES.length, icon: GraduationCap },
-              ] as const
-            ).map((t) => {
-              const Icon = t.icon;
-              const active = tab === t.id;
-              return (
+          {/* Coding Languages: tight Swiss directory grid */}
+          {tab === 'languages' && (
+            <div className="grid border-x sc-rule sm:grid-cols-2 lg:grid-cols-3">
+              {LANGUAGE_TRACKS.map((track, idx) => (
                 <button
-                  key={t.id}
+                  key={track.id}
                   type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
-                    active
-                      ? 'bg-amber-500/20 text-amber-900 border border-amber-600/40 dark:border-amber-400/40 dark:text-amber-200'
-                      : 'border border-transparent sc-ink-secondary hover:bg-[var(--surface-muted)] hover:sc-ink'
-                  }`}
+                  onClick={() => onSelectTrack(track)}
+                  className="group flex flex-col justify-between border-b sc-rule p-5 text-left transition hover:bg-[var(--surface-hover)] sm:odd:border-r lg:border-r lg:[&:nth-child(3n)]:border-r-0"
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{t.label}</span>
-                  <span className="font-mono-tech text-[10px] opacity-75">{t.count}</span>
+                  <div>
+                    <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-wider sc-ink-muted">
+                      <span>{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{track.modules.length} days</span>
+                    </div>
+                    <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                      <h3 className="font-serif-display text-2xl sc-ink transition group-hover:text-[var(--accent)]">
+                        {track.title}
+                      </h3>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 sc-ink-muted transition group-hover:text-[var(--accent)]" />
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed sc-ink-secondary">
+                      {track.shortDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 font-mono-tech text-[10px] sc-ink-muted">
+                    {track.hackerrankLabel} · {track.docsLabel}
+                  </div>
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={onOpenBuilder}
-            className="text-xs font-medium text-sky-600 transition hover:underline dark:text-sky-300"
-          >
-            + Build custom roadmap
-          </button>
-        </div>
-
-        {/* Career & Language Cards */}
-        {tab !== 'exams' ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(tab === 'careers' ? CAREER_TRACKS : LANGUAGE_TRACKS).map((track) => (
-              <button
-                key={track.id}
-                type="button"
-                onClick={() => onSelectTrack(track)}
-                className="sc-card group flex h-full flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{
-                        backgroundColor: track.accent,
-                        boxShadow: `0 0 12px ${track.accent}80`,
-                      }}
-                    />
-                    <span className="font-mono-tech text-[10px] sc-ink-muted">
-                      {track.modules.length} days · {track.defaultHours}h/d
-                    </span>
+          {/* Exam Sprints: clean horizontal ruled rows */}
+          {tab === 'exams' && (
+            <div className="divide-y sc-rule border-x border-b sc-rule">
+              {QUICK_TEMPLATES.map((tpl, idx) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => onSelectTemplate(tpl)}
+                  className="group grid w-full items-center gap-4 p-6 text-left transition hover:bg-[var(--surface-hover)] md:grid-cols-12"
+                >
+                  <span className="font-mono-tech text-xs sc-ink-muted md:col-span-1">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="md:col-span-4">
+                    <h3 className="font-serif-display text-2xl sc-ink group-hover:text-[var(--accent)]">
+                      {tpl.label}
+                    </h3>
                   </div>
-
-                  <h3 className="mt-3 text-base font-semibold sc-ink transition group-hover:text-amber-500">
-                    {track.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed sc-ink-secondary">
-                    {track.shortDesc}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t sc-border pt-3 text-[11px]">
-                  <div className="flex items-center gap-2.5 sc-ink-muted">
-                    <span className="inline-flex items-center gap-1 text-rose-500/90 dark:text-rose-300">
-                      <Youtube className="h-3.5 w-3.5" />
-                      YT
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-600/90 dark:text-emerald-300">
-                      <Code2 className="h-3.5 w-3.5" />
-                      HR
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-sky-600/90 dark:text-sky-300">
-                      <BookOpen className="h-3.5 w-3.5" />
-                      Docs
-                    </span>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 sc-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-sky-400" />
-                </div>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-3">
-            {QUICK_TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.id}
-                type="button"
-                onClick={() => onSelectTemplate(tpl)}
-                className="sc-card group flex flex-col justify-between rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-medium text-teal-600 dark:text-teal-300">
-                      {tpl.badge}
-                    </span>
-                    <span className="font-mono-tech text-[10px] sc-ink-muted">
-                      {tpl.input.hours}h/day
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-base font-semibold sc-ink">{tpl.label}</h3>
-                  <p className="mt-1.5 text-xs sc-ink-secondary">
+                  <p className="text-sm sc-ink-secondary md:col-span-5">
                     {tpl.input.subjects.join(', ')}
                   </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t sc-border pt-3 text-xs sc-ink-muted">
-                  <span className="capitalize">{tpl.input.level}</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </button>
-            ))}
+                  <div className="flex items-center justify-between gap-3 font-mono-tech text-xs sc-ink-muted md:col-span-2 md:justify-end">
+                    <span>{tpl.badge}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Editorial Footer */}
+      <footer className="border-t sc-rule">
+        <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-12 text-xs sc-ink-muted sm:px-8 md:grid-cols-3">
+          <div>
+            <div className="font-serif-display text-xl sc-ink">StudyCraft</div>
+            <p className="mt-2 max-w-xs leading-relaxed">
+              A calm study planning studio built by Karthik Chinthakindi. All plans save locally in
+              your browser by default.
+            </p>
           </div>
-        )}
-      </div>
+          <div>
+            <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink">
+              Included
+            </div>
+            <p className="mt-2 leading-relaxed">
+              17 language tracks · 11 career tracks · Curated YouTube, HackerRank &amp; official
+              docs links · Focus timer · PDF/Markdown/CSV export.
+            </p>
+          </div>
+          <div className="md:text-right">
+            <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink">
+              Data &amp; Privacy
+            </div>
+            <p className="mt-2 leading-relaxed">
+              No login required. Optional Google sign-in enables AI-powered custom roadmaps.
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

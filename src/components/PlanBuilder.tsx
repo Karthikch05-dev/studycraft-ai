@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { Loader2, Plus, X } from 'lucide-react';
 import type { DifficultyLevel, PlanInput } from '../types';
 import { QUICK_TEMPLATES } from '../utils/planner';
 
@@ -70,7 +70,7 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
       : subjects;
 
     if (!exam.trim()) {
-      setError('Enter an exam, language, or career role (e.g. AI Engineer, Python, GATE CSE).');
+      setError('Enter a language, career role, or exam (e.g. AI Engineer, Python, GATE CSE).');
       return;
     }
     setError(null);
@@ -87,22 +87,24 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       onClick={() => !generating && onClose()}
       role="dialog"
       aria-modal="true"
-      aria-label="Create study roadmap"
+      aria-label="New study roadmap"
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="sc-card max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl p-6 shadow-2xl"
+        className="sc-sheet max-h-[90vh] w-full max-w-xl overflow-y-auto p-6 shadow-2xl sm:p-7"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 border-b sc-rule pb-4">
           <div>
-            <h2 className="text-lg font-semibold sc-ink">New study roadmap</h2>
-            <p className="mt-0.5 text-xs sc-ink-muted">
-              Uses AI when configured, with an instant smart spaced-repetition fallback.
+            <h2 className="font-serif-display text-3xl leading-none sc-ink">
+              New roadmap
+            </h2>
+            <p className="mt-1.5 text-xs sc-ink-muted">
+              Enter any role, language, or exam — curated links included automatically.
             </p>
           </div>
           <button
@@ -110,21 +112,22 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
             onClick={onClose}
             disabled={generating}
             aria-label="Close"
-            className="rounded-lg border sc-border p-1.5 sc-ink-muted transition hover:sc-ink"
+            className="rounded-sm border sc-rule p-1.5 sc-ink-muted transition hover:border-[var(--ink)] hover:sc-ink"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Quick presets */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] sc-ink-muted">Presets:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+          <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+            Presets:
+          </span>
           {QUICK_TEMPLATES.map((tpl) => (
             <button
               key={tpl.id}
               type="button"
               onClick={() => applyTemplate(tpl.id)}
-              className="rounded-full border sc-border px-2.5 py-1 text-[11px] sc-ink-secondary transition hover:border-emerald-500/50 hover:sc-ink"
+              className="border-b border-transparent pb-0.5 sc-ink-secondary transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {tpl.label}
             </button>
@@ -133,21 +136,21 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium sc-ink">
-              Exam or target
+            <label className="mb-1.5 block font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+              Role, language, or exam
             </label>
             <input
               type="text"
               value={exam}
               onChange={(e) => setExam(e.target.value)}
-              placeholder="e.g., GATE CSE, DBMS Midterms, JEE Mains"
-              className="sc-surface-muted w-full rounded-lg border sc-border px-3.5 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:border-emerald-500 focus:outline-none"
+              placeholder="e.g., AI Engineer, Rust, DBMS Midterms"
+              className="sc-linen w-full rounded-sm border sc-rule px-3.5 py-2.5 text-sm sc-ink placeholder:sc-ink-muted focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium sc-ink">
-              Subjects <span className="font-normal sc-ink-muted">(press Enter or comma)</span>
+            <label className="mb-1.5 block font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+              Subjects <span className="normal-case">(optional — Enter or comma)</span>
             </label>
             <div className="flex gap-2">
               <input
@@ -160,13 +163,13 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
                     addSubject(subjectDraft);
                   }
                 }}
-                placeholder="e.g., Algorithms, Operating Systems"
-                className="sc-surface-muted flex-1 rounded-lg border sc-border px-3.5 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:border-emerald-500 focus:outline-none"
+                placeholder="e.g., Linear Algebra, PyTorch, RAG"
+                className="sc-linen flex-1 rounded-sm border sc-rule px-3.5 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:border-[var(--accent)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => addSubject(subjectDraft)}
-                className="inline-flex items-center gap-1 rounded-lg border sc-border px-3 text-xs font-medium sc-ink transition hover:border-emerald-500"
+                className="inline-flex items-center gap-1 rounded-sm border sc-rule px-3 text-xs font-medium sc-ink transition hover:border-[var(--ink)]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add
@@ -177,14 +180,14 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
                 {subjects.map((sub) => (
                   <span
                     key={sub}
-                    className="inline-flex items-center gap-1.5 rounded-md border sc-border sc-surface-muted px-2.5 py-1 text-xs sc-ink"
+                    className="inline-flex items-center gap-1.5 border sc-rule sc-linen px-2 py-0.5 text-xs sc-ink"
                   >
                     {sub}
                     <button
                       type="button"
                       onClick={() => setSubjects((prev) => prev.filter((s) => s !== sub))}
                       aria-label={`Remove ${sub}`}
-                      className="sc-ink-muted hover:text-red-500"
+                      className="sc-ink-muted hover:text-[var(--danger)]"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -194,11 +197,13 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <label className="font-medium sc-ink">Daily hours</label>
-                <span className="font-mono-tech font-medium text-emerald-500">{hours}h</span>
+                <label className="font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+                  Daily hours
+                </label>
+                <span className="font-mono-tech font-medium text-[var(--accent)]">{hours}h</span>
               </div>
               <input
                 type="range"
@@ -207,14 +212,16 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
                 step={0.5}
                 value={hours}
                 onChange={(e) => setHours(Number(e.target.value))}
-                className="w-full accent-emerald-500"
+                className="w-full accent-[var(--accent)]"
               />
             </div>
 
             <div>
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <label className="font-medium sc-ink">Duration</label>
-                <span className="font-mono-tech font-medium text-emerald-500">
+                <label className="font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+                  Duration
+                </label>
+                <span className="font-mono-tech font-medium text-[var(--accent)]">
                   {duration} days
                 </span>
               </div>
@@ -225,24 +232,28 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
                 step={1}
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
-                className="w-full accent-emerald-500"
+                className="w-full accent-[var(--accent)]"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
             <div>
-              <span className="mb-1.5 block text-xs font-medium sc-ink">Difficulty</span>
-              <div className="flex gap-1.5">
-                {(['beginner', 'intermediate', 'advanced'] as const).map((lv) => (
+              <span className="mb-1.5 block font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+                Level
+              </span>
+              <div className="flex border sc-rule">
+                {(['beginner', 'intermediate', 'advanced'] as const).map((lv, i) => (
                   <button
                     key={lv}
                     type="button"
                     onClick={() => setLevel(lv)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs capitalize transition ${
+                    className={`px-3 py-1.5 text-xs capitalize transition ${
+                      i > 0 ? 'border-l sc-rule' : ''
+                    } ${
                       level === lv
-                        ? 'border-emerald-500/40 bg-emerald-500/10 font-medium text-emerald-500'
-                        : 'sc-border sc-ink-secondary hover:sc-ink'
+                        ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                        : 'sc-ink-secondary hover:bg-[var(--bg-subtle)]'
                     }`}
                   >
                     {lv}
@@ -256,56 +267,53 @@ export function PlanBuilder({ open, generating, onClose, onGenerate }: PlanBuild
                 type="checkbox"
                 checked={includeRevision}
                 onChange={(e) => setIncludeRevision(e.target.checked)}
-                className="h-4 w-4 rounded accent-emerald-500"
+                className="h-4 w-4 accent-[var(--accent)]"
               />
-              <span>Include revision &amp; mock days</span>
+              <span>Revision &amp; mock days</span>
             </label>
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium sc-ink">
-              Personal focus note <span className="font-normal sc-ink-muted">(optional)</span>
+            <label className="mb-1.5 block font-mono-tech text-[10px] uppercase tracking-[0.14em] sc-ink-muted">
+              Focus note <span className="normal-case">(optional)</span>
             </label>
             <input
               type="text"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              placeholder="e.g., Extra practice on Dynamic Programming and SQL joins"
-              className="sc-surface-muted w-full rounded-lg border sc-border px-3.5 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:border-emerald-500 focus:outline-none"
+              placeholder="e.g., Extra practice on SQL joins and system design"
+              className="sc-linen w-full rounded-sm border sc-rule px-3.5 py-2 text-sm sc-ink placeholder:sc-ink-muted focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           {error && (
-            <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500">
+            <p className="border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)]">
               {error}
             </p>
           )}
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5 border-t sc-border pt-4">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t sc-rule pt-4">
           <button
             type="button"
             onClick={onClose}
             disabled={generating}
-            className="rounded-lg border sc-border px-4 py-2 text-xs font-medium sc-ink-secondary transition hover:sc-ink"
+            className="rounded-sm border sc-rule px-4 py-2 text-xs font-medium sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={generating}
-            className="sc-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold disabled:opacity-60"
+            className="sc-accent-btn inline-flex items-center gap-2 rounded-sm px-5 py-2 text-xs font-medium disabled:opacity-60"
           >
             {generating ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Building roadmap…</span>
+                <span>Generating…</span>
               </>
             ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Generate roadmap</span>
-              </>
+              <span>Create roadmap</span>
             )}
           </button>
         </div>

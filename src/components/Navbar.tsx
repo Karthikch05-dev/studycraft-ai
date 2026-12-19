@@ -1,4 +1,4 @@
-import { Box, Compass, LogIn, LogOut, Menu, Moon, Plus, Sun, Timer } from 'lucide-react';
+import { LogIn, LogOut, Menu, Moon, Plus, Sun, Timer } from 'lucide-react';
 import type { User } from 'firebase/auth';
 
 interface NavbarProps {
@@ -7,8 +7,7 @@ interface NavbarProps {
   onNewPlan: () => void;
   onExploreHub: () => void;
   onToggleSidebar: () => void;
-  scene3D: boolean;
-  onToggle3D: () => void;
+  savedCount: number;
   timerOpen: boolean;
   timerRunning: boolean;
   timerLabel: string;
@@ -25,8 +24,7 @@ export function Navbar({
   onNewPlan,
   onExploreHub,
   onToggleSidebar,
-  scene3D,
-  onToggle3D,
+  savedCount,
   timerOpen,
   timerRunning,
   timerLabel,
@@ -37,14 +35,15 @@ export function Navbar({
   hasActivePlan,
 }: NavbarProps) {
   return (
-    <header className="no-print sticky top-0 z-40 border-b sc-border bg-[var(--bg)]/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-3">
+    <header className="no-print sticky top-0 z-40 border-b sc-rule bg-[var(--bg)]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
+        {/* Masthead wordmark */}
+        <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onToggleSidebar}
-            aria-label="Toggle saved plans sidebar"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border sc-border sc-ink-secondary transition hover:border-sky-400/50 hover:sc-ink"
+            aria-label="Toggle saved plans"
+            className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
           >
             <Menu className="h-4 w-4" />
           </button>
@@ -52,71 +51,56 @@ export function Navbar({
           <button
             type="button"
             onClick={onExploreHub}
-            className="flex items-center gap-2 text-left"
+            className="flex items-baseline gap-2.5 text-left"
           >
-            <span className="sc-btn-primary flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold text-white">
-              SC
-            </span>
-            <span className="text-sm font-semibold tracking-tight sc-ink">
+            <span className="font-serif-display text-2xl leading-none tracking-tight sc-ink">
               StudyCraft
-              <span className="ml-1 font-medium text-amber-500">AI</span>
+            </span>
+            <span className="hidden font-mono-tech text-[10px] uppercase tracking-[0.16em] sc-ink-muted sm:inline">
+              Index · 28 tracks
             </span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Clean editorial controls — zero pill soup */}
+        <nav className="flex items-center gap-1 sm:gap-4" aria-label="Workspace actions">
           {hasActivePlan && (
             <button
               type="button"
               onClick={onExploreHub}
-              className="hidden items-center gap-1.5 rounded-lg border sc-border px-2.5 py-1.5 text-xs font-medium sc-ink-secondary transition hover:border-sky-400/50 hover:sc-ink sm:inline-flex"
+              className="hidden px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink md:inline"
             >
-              <Compass className="h-3.5 w-3.5 text-amber-500" />
-              <span>Roadmaps</span>
+              Index
             </button>
           )}
 
           <button
             type="button"
-            onClick={onToggle3D}
-            title={scene3D ? 'Pause 3D backdrop' : 'Enable 3D backdrop'}
-            className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition sm:inline-flex ${
-              scene3D
-                ? 'border-amber-400/40 bg-amber-500/12 text-amber-600 dark:text-amber-300'
-                : 'sc-border sc-ink-muted hover:sc-ink'
-            }`}
+            onClick={onToggleSidebar}
+            className="hidden px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink md:inline"
           >
-            <Box className="h-3.5 w-3.5" />
-            <span>3D</span>
+            Saved{savedCount > 0 ? ` (${savedCount})` : ''}
           </button>
 
           <button
             type="button"
             onClick={onToggleTimer}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono-tech text-xs transition ${
+            className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 font-mono-tech text-[11px] transition ${
               timerOpen || timerRunning
-                ? 'border-teal-400/45 bg-teal-500/12 text-teal-600 dark:text-teal-300'
-                : 'sc-border sc-ink-secondary hover:sc-ink'
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'sc-rule sc-ink-secondary hover:border-[var(--ink)] hover:sc-ink'
             }`}
           >
             <Timer className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{timerRunning ? timerLabel : 'Focus'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onNewPlan}
-            className="sc-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New plan</span>
+            <span className="hidden sm:inline">{timerRunning ? timerLabel : 'Timer'}</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border sc-border sc-ink-secondary transition hover:border-sky-400/50 hover:sc-ink"
+            aria-label={theme === 'dark' ? 'Switch to paper light mode' : 'Switch to evening dark mode'}
+            title={theme === 'dark' ? 'Paper mode' : 'Evening mode'}
+            className="flex h-8 w-8 items-center justify-center rounded-sm border sc-rule sc-ink-secondary transition hover:border-[var(--ink)] hover:sc-ink"
           >
             {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
@@ -126,9 +110,9 @@ export function Navbar({
               type="button"
               onClick={onSignOut}
               title={`Signed in as ${user.email || user.displayName}`}
-              className="hidden items-center gap-1.5 rounded-lg border sc-border px-2.5 py-1.5 text-xs sc-ink-secondary transition hover:sc-ink sm:inline-flex"
+              className="hidden items-center gap-1.5 px-2 py-1 text-xs sc-ink-secondary transition hover:sc-ink sm:inline-flex"
             >
-              <span className="max-w-[90px] truncate">
+              <span className="max-w-[84px] truncate">
                 {(user.displayName || user.email || 'Account').split(' ')[0]}
               </span>
               <LogOut className="h-3.5 w-3.5" />
@@ -137,14 +121,24 @@ export function Navbar({
             <button
               type="button"
               onClick={onSignIn}
-              title="Optional Google Sign-In"
-              className="hidden items-center gap-1.5 rounded-lg border sc-border px-2.5 py-1.5 text-xs sc-ink-secondary transition hover:sc-ink sm:inline-flex"
+              title="Optional Google sign-in"
+              className="hidden items-center gap-1.5 px-2 py-1 text-[13px] sc-ink-secondary transition hover:sc-ink sm:inline-flex"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>Sign in</span>
             </button>
           )}
-        </div>
+
+          <button
+            type="button"
+            onClick={onNewPlan}
+            className="sc-accent-btn inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium sm:px-3.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">New roadmap</span>
+          </button>
+        </nav>
       </div>
     </header>
   );
