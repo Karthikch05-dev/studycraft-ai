@@ -1,6 +1,6 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Float, Lightformer } from '@react-three/drei';
+import { Float } from '@react-three/drei';
 import * as THREE from 'three';
 
 interface StudyScene3DProps {
@@ -22,72 +22,126 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-function seededRand(seed: number) {
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
+// A single charming stylized 3D hardcover book with cream pages & bookmark ribbon
+function FloatingBook({
+  position,
+  rotation,
+  coverColor,
+  scale = 1,
+  speed = 1.2,
+  isDark,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  coverColor: string;
+  scale?: number;
+  speed?: number;
+  isDark: boolean;
+}) {
+  return (
+    <Float speed={speed} rotationIntensity={0.28} floatIntensity={0.38}>
+      <group position={position} rotation={rotation} scale={scale}>
+        {/* Back cover */}
+        <mesh position={[0, -0.09, 0]}>
+          <boxGeometry args={[1.22, 0.04, 1.62]} />
+          <meshStandardMaterial color={coverColor} roughness={0.55} metalness={0.12} />
+        </mesh>
+        {/* Front cover */}
+        <mesh position={[0, 0.09, 0]}>
+          <boxGeometry args={[1.22, 0.04, 1.62]} />
+          <meshStandardMaterial color={coverColor} roughness={0.55} metalness={0.12} />
+        </mesh>
+        {/* Spine */}
+        <mesh position={[-0.6, 0, 0]}>
+          <boxGeometry args={[0.05, 0.22, 1.62]} />
+          <meshStandardMaterial color={coverColor} roughness={0.48} metalness={0.18} />
+        </mesh>
+        {/* Cream pages block */}
+        <mesh position={[0.02, 0, 0]}>
+          <boxGeometry args={[1.14, 0.14, 1.54]} />
+          <meshStandardMaterial
+            color={isDark ? '#e7dcc8' : '#f5efe2'}
+            roughness={0.85}
+            metalness={0.02}
+          />
+        </mesh>
+        {/* Subtle bookmark ribbon peeking out */}
+        <mesh position={[0.18, 0.01, 0.88]} rotation={[0.18, 0, 0]}>
+          <boxGeometry args={[0.11, 0.015, 0.28]} />
+          <meshStandardMaterial color="#f59e0b" roughness={0.4} metalness={0.1} />
+        </mesh>
+      </group>
+    </Float>
+  );
 }
 
-function KnowledgeSculpture({
+// Stepped progression blocks representing skill roadmaps & milestones
+function ProgressionStaircase({ isDark }: { isDark: boolean }) {
+  const steps: { pos: [number, number, number]; h: number; color: string }[] = [
+    { pos: [3.2, -1.8, -4.2], h: 0.45, color: isDark ? '#5b21b6' : '#c4b5fd' },
+    { pos: [3.8, -1.55, -4.0], h: 0.95, color: isDark ? '#be123c' : '#fda4af' },
+    { pos: [4.4, -1.25, -3.8], h: 1.55, color: isDark ? '#d97706' : '#fcd34d' },
+    { pos: [5.0, -0.9, -3.6], h: 2.25, color: isDark ? '#059669' : '#6ee7b7' },
+  ];
+
+  return (
+    <group rotation={[0.12, -0.35, 0]}>
+      {steps.map((s, idx) => (
+        <mesh key={idx} position={s.pos}>
+          <boxGeometry args={[0.52, s.h, 0.52]} />
+          <meshStandardMaterial
+            color={s.color}
+            roughness={0.32}
+            metalness={0.18}
+            transparent
+            opacity={isDark ? 0.58 : 0.48}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Delicate floating open-page origami plane
+function OrigamiPage({
+  position,
+  rotation,
+  color,
+  speed = 1.5,
+}: {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  color: string;
+  speed?: number;
+}) {
+  return (
+    <Float speed={speed} rotationIntensity={0.45} floatIntensity={0.42}>
+      <group position={position} rotation={rotation}>
+        <mesh position={[-0.28, 0.06, 0]} rotation={[0, 0, 0.36]}>
+          <boxGeometry args={[0.58, 0.02, 0.82]} />
+          <meshStandardMaterial color={color} roughness={0.6} transparent opacity={0.65} />
+        </mesh>
+        <mesh position={[0.28, 0.06, 0]} rotation={[0, 0, -0.36]}>
+          <boxGeometry args={[0.58, 0.02, 0.82]} />
+          <meshStandardMaterial color={color} roughness={0.6} transparent opacity={0.65} />
+        </mesh>
+      </group>
+    </Float>
+  );
+}
+
+function StudyWorld({
   theme,
   mouseRef,
 }: {
   theme: 'dark' | 'light';
   mouseRef: React.MutableRefObject<{ x: number; y: number }>;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const ringARef = useRef<THREE.Mesh>(null);
-  const ringBRef = useRef<THREE.Mesh>(null);
-  const ptsRef = useRef<THREE.Points>(null);
-
+  const rootRef = useRef<THREE.Group>(null);
   const isDark = theme === 'dark';
 
-  const { nodes, lineGeo, starGeo } = useMemo(() => {
-    const rand = seededRand(2026);
-    const nodeList: { pos: [number, number, number]; scale: number; color: string; shape: 'oct' | 'box' | 'ico' }[] = [
-      { pos: [-4.2, 2.0, -3.2], scale: 0.44, color: '#38bdf8', shape: 'oct' },
-      { pos: [4.4, 1.5, -2.5], scale: 0.56, color: '#2dd4bf', shape: 'ico' },
-      { pos: [-3.4, -2.1, -2.6], scale: 0.36, color: '#818cf8', shape: 'box' },
-      { pos: [3.8, -1.9, -3.6], scale: 0.42, color: '#60a5fa', shape: 'oct' },
-      { pos: [0.4, 2.8, -4.8], scale: 0.32, color: '#fbbf24', shape: 'ico' },
-      { pos: [-1.2, -2.6, -4.2], scale: 0.28, color: '#2dd4bf', shape: 'oct' },
-    ];
-
-    const verts: number[] = [];
-    for (let i = 0; i < nodeList.length; i++) {
-      for (let j = i + 1; j < nodeList.length; j++) {
-        if (i + j < 7) {
-          verts.push(...nodeList[i].pos, ...nodeList[j].pos);
-        }
-      }
-    }
-    const lGeo = new THREE.BufferGeometry();
-    lGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-
-    const starCount = 260;
-    const starPos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      starPos[i * 3] = (rand() - 0.5) * 24;
-      starPos[i * 3 + 1] = (rand() - 0.5) * 14;
-      starPos[i * 3 + 2] = -2 - rand() * 14;
-    }
-    const sGeo = new THREE.BufferGeometry();
-    sGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-
-    return { nodes: nodeList, lineGeo: lGeo, starGeo: sGeo };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      lineGeo.dispose();
-      starGeo.dispose();
-    };
-  }, [lineGeo, starGeo]);
-
   useFrame((state, delta) => {
+    if (!rootRef.current) return;
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
     const scrollFrac =
@@ -95,129 +149,92 @@ function KnowledgeSculpture({
         ? window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)
         : 0;
 
-    if (groupRef.current) {
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
-        groupRef.current.rotation.y,
-        mouseRef.current.x * 0.22 + t * 0.04 + scrollFrac * 0.55,
-        1 - Math.exp(-dt * 3)
-      );
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(
-        groupRef.current.rotation.x,
-        mouseRef.current.y * 0.14 + Math.sin(t * 0.18) * 0.04,
-        1 - Math.exp(-dt * 3)
-      );
-    }
-
-    if (ringARef.current) {
-      ringARef.current.rotation.z = t * 0.11;
-      ringARef.current.rotation.x = Math.PI * 0.34;
-    }
-    if (ringBRef.current) {
-      ringBRef.current.rotation.y = -t * 0.08;
-      ringBRef.current.rotation.x = -Math.PI * 0.24;
-    }
-    if (ptsRef.current) {
-      ptsRef.current.rotation.y = t * 0.015;
-    }
+    rootRef.current.position.y = THREE.MathUtils.lerp(
+      rootRef.current.position.y,
+      scrollFrac * 1.4,
+      1 - Math.exp(-dt * 3)
+    );
+    rootRef.current.rotation.y = THREE.MathUtils.lerp(
+      rootRef.current.rotation.y,
+      mouseRef.current.x * 0.12 + Math.sin(t * 0.12) * 0.05,
+      1 - Math.exp(-dt * 3)
+    );
+    rootRef.current.rotation.x = THREE.MathUtils.lerp(
+      rootRef.current.rotation.x,
+      mouseRef.current.y * 0.07,
+      1 - Math.exp(-dt * 3)
+    );
   });
 
   return (
-    <>
-      <points ref={ptsRef} geometry={starGeo}>
-        <pointsMaterial
-          color={isDark ? '#7dd3fc' : '#0284c7'}
-          size={isDark ? 0.048 : 0.042}
-          transparent
-          opacity={isDark ? 0.5 : 0.32}
-          depthWrite={false}
-          sizeAttenuation
-        />
-      </points>
+    <group ref={rootRef}>
+      {/* Floating tilted stack of colorful matte hardcover books — right side */}
+      <FloatingBook
+        position={[3.6, 1.35, -3.2]}
+        rotation={[0.25, -0.5, 0.14]}
+        coverColor={isDark ? '#b45309' : '#f59e0b'}
+        scale={0.78}
+        speed={1.0}
+        isDark={isDark}
+      />
+      <FloatingBook
+        position={[3.95, 0.55, -2.6]}
+        rotation={[0.18, -0.18, -0.12]}
+        coverColor={isDark ? '#6d28d9' : '#8b5cf6'}
+        scale={0.68}
+        speed={1.3}
+        isDark={isDark}
+      />
+      <FloatingBook
+        position={[-4.1, 1.65, -3.6]}
+        rotation={[0.22, 0.55, -0.15]}
+        coverColor={isDark ? '#047857' : '#34d399'}
+        scale={0.65}
+        speed={1.15}
+        isDark={isDark}
+      />
+      <FloatingBook
+        position={[-3.7, -1.75, -3.1]}
+        rotation={[-0.12, 0.35, 0.1]}
+        coverColor={isDark ? '#be123c' : '#fb7185'}
+        scale={0.6}
+        speed={1.4}
+        isDark={isDark}
+      />
 
-      <group ref={groupRef}>
-        {/* Hero central floating sapphire-teal core positioned softly right */}
-        <group position={[2.6, 0.35, -3.4]}>
-          <Float speed={1.4} rotationIntensity={0.22} floatIntensity={0.35}>
-            <mesh>
-              <icosahedronGeometry args={[1.15, 1]} />
-              <meshPhysicalMaterial
-                color={isDark ? '#1e3a8a' : '#bae6fd'}
-                emissive={isDark ? '#0284c7' : '#38bdf8'}
-                emissiveIntensity={isDark ? 0.35 : 0.08}
-                metalness={0.35}
-                roughness={0.18}
-                transparent
-                opacity={isDark ? 0.42 : 0.34}
-              />
-            </mesh>
-            <mesh scale={1.28}>
-              <icosahedronGeometry args={[1.15, 1]} />
-              <meshBasicMaterial
-                color={isDark ? '#38bdf8' : '#0284c7'}
-                wireframe
-                transparent
-                opacity={isDark ? 0.22 : 0.18}
-                depthWrite={false}
-              />
-            </mesh>
-            <mesh ref={ringARef}>
-              <torusGeometry args={[2.05, 0.018, 12, 96]} />
-              <meshStandardMaterial
-                color={isDark ? '#2dd4bf' : '#0d9488'}
-                metalness={0.8}
-                roughness={0.25}
-                transparent
-                opacity={isDark ? 0.65 : 0.45}
-              />
-            </mesh>
-            <mesh ref={ringBRef}>
-              <torusGeometry args={[2.45, 0.014, 12, 96]} />
-              <meshStandardMaterial
-                color={isDark ? '#818cf8' : '#6366f1'}
-                metalness={0.75}
-                roughness={0.3}
-                transparent
-                opacity={isDark ? 0.52 : 0.36}
-              />
-            </mesh>
-          </Float>
-        </group>
+      {/* Open-page origami study sheets */}
+      <OrigamiPage
+        position={[1.9, 2.55, -4.1]}
+        rotation={[0.45, -0.4, 0.18]}
+        color={isDark ? '#fde68a' : '#fef3c7'}
+        speed={1.6}
+      />
+      <OrigamiPage
+        position={[-1.9, 2.2, -4.6]}
+        rotation={[0.32, 0.5, -0.2]}
+        color={isDark ? '#fecdd3' : '#ffe4e6'}
+        speed={1.35}
+      />
 
-        {/* Connecting constellation lines */}
-        <lineSegments geometry={lineGeo}>
-          <lineBasicMaterial
-            color={isDark ? '#38bdf8' : '#0284c7'}
-            transparent
-            opacity={isDark ? 0.16 : 0.14}
-            depthWrite={false}
-          />
-        </lineSegments>
+      {/* Roadmap milestone staircase */}
+      <ProgressionStaircase isDark={isDark} />
 
-        {/* Floating knowledge polyhedra */}
-        {nodes.map((node, i) => (
-          <Float key={i} speed={1.2 + i * 0.15} rotationIntensity={0.45} floatIntensity={0.42}>
-            <mesh position={node.pos} scale={node.scale}>
-              {node.shape === 'oct' ? (
-                <octahedronGeometry args={[1, 0]} />
-              ) : node.shape === 'box' ? (
-                <boxGeometry args={[1.15, 1.15, 1.15]} />
-              ) : (
-                <icosahedronGeometry args={[0.95, 0]} />
-              )}
-              <meshPhysicalMaterial
-                color={node.color}
-                emissive={node.color}
-                emissiveIntensity={isDark ? 0.25 : 0.06}
-                metalness={0.45}
-                roughness={0.2}
-                transparent
-                opacity={isDark ? 0.36 : 0.26}
-              />
-            </mesh>
-          </Float>
-        ))}
-      </group>
-    </>
+      {/* Warm desk-lamp dust motes (gentle bokeh discs, not sci-fi starfield) */}
+      <Float speed={0.8} floatIntensity={0.6} rotationIntensity={0.05}>
+        <mesh position={[2.8, 2.1, -2.9]}>
+          <sphereGeometry args={[0.11, 16, 16]} />
+          <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={isDark ? 1.2 : 0.3} transparent opacity={0.55} />
+        </mesh>
+        <mesh position={[-2.9, 0.4, -3.4]}>
+          <sphereGeometry args={[0.08, 16, 16]} />
+          <meshStandardMaterial color="#fb7185" emissive="#f43f5e" emissiveIntensity={isDark ? 1.0 : 0.25} transparent opacity={0.48} />
+        </mesh>
+        <mesh position={[0.8, -2.2, -3.6]}>
+          <sphereGeometry args={[0.09, 16, 16]} />
+          <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={isDark ? 1.0 : 0.25} transparent opacity={0.45} />
+        </mesh>
+      </Float>
+    </group>
   );
 }
 
@@ -247,21 +264,17 @@ export function StudyScene3D({ theme, enabled }: StudyScene3DProps) {
 
   return (
     <SceneBoundary>
-      <div className="no-print pointer-events-none fixed inset-0 z-0 opacity-90" aria-hidden="true">
+      <div className="no-print pointer-events-none fixed inset-0 z-0 opacity-85" aria-hidden="true">
         <Canvas
           dpr={[1, 1.5]}
-          camera={{ position: [0, 0, 7.2], fov: 44, near: 0.1, far: 50 }}
+          camera={{ position: [0, 0, 7.4], fov: 42, near: 0.1, far: 45 }}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         >
-          <ambientLight intensity={theme === 'dark' ? 0.45 : 0.85} />
-          <directionalLight position={[6, 7, 5]} intensity={theme === 'dark' ? 1.4 : 1.2} color="#e0f2fe" />
-          <pointLight position={[-6, -3, 2]} intensity={1.1} color="#2dd4bf" distance={24} />
-          <pointLight position={[6, -1, -2]} intensity={1.0} color="#818cf8" distance={24} />
-          <Environment resolution={128} frames={1}>
-            <Lightformer form="ring" intensity={1.8} position={[0, 7, 2]} rotation={[Math.PI / 2, 0, 0]} scale={12} color="#7dd3fc" />
-            <Lightformer form="rect" intensity={1.4} position={[-8, 2, -2]} rotation={[0, Math.PI / 2, 0]} scale={[10, 4, 1]} color="#5eead4" />
-          </Environment>
-          <KnowledgeSculpture theme={theme} mouseRef={mouseRef} />
+          <ambientLight intensity={theme === 'dark' ? 0.55 : 0.9} />
+          <directionalLight position={[5, 8, 6]} intensity={theme === 'dark' ? 1.5 : 1.3} color="#fef3c7" />
+          <directionalLight position={[-6, -3, 4]} intensity={theme === 'dark' ? 0.75 : 0.5} color="#c4b5fd" />
+          <pointLight position={[4, 2, -1]} intensity={1.1} color="#f59e0b" distance={20} />
+          <StudyWorld theme={theme} mouseRef={mouseRef} />
         </Canvas>
       </div>
     </SceneBoundary>

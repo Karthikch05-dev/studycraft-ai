@@ -20,6 +20,7 @@ interface DayCardProps {
   onToggleTask: (dayId: string, taskId: string) => void;
   onAddTask: (dayId: string, text: string) => void;
   onDeleteTask: (dayId: string, taskId: string) => void;
+  onDeleteDay: (dayId: string) => void;
   onUpdateNotes: (dayId: string, notes: string) => void;
   onFocusDay: (label: string) => void;
 }
@@ -69,6 +70,7 @@ export function DayCard({
   onToggleTask,
   onAddTask,
   onDeleteTask,
+  onDeleteDay,
   onUpdateNotes,
   onFocusDay,
 }: DayCardProps) {
@@ -127,9 +129,19 @@ export function DayCard({
               type="button"
               onClick={() => onFocusDay(`Day ${day.day}: ${day.topic}`)}
               title="Start focus timer for this day"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border sc-border sc-ink-muted transition hover:border-teal-400/50 hover:text-teal-500"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border sc-border sc-ink-muted transition hover:border-amber-400/60 hover:text-amber-500"
             >
               <Timer className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onDeleteDay(day.id)}
+              title={`Delete Day ${day.day}`}
+              aria-label={`Delete Day ${day.day}`}
+              className="flex h-7 w-7 items-center justify-center rounded-lg border sc-border sc-ink-muted transition hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-500"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
 
             <button
@@ -175,8 +187,9 @@ export function DayCard({
               <button
                 type="button"
                 onClick={() => onDeleteTask(day.id, task.id)}
+                title="Delete task"
                 aria-label="Delete task"
-                className="no-print opacity-0 transition group-hover:opacity-100 sc-ink-muted hover:text-rose-500"
+                className="no-print rounded p-0.5 sc-ink-muted opacity-65 transition hover:bg-rose-500/10 hover:text-rose-500 hover:opacity-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>

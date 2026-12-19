@@ -84,7 +84,7 @@ export function EmptyWorkspace({
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
       {/* Hero section */}
       <div className="max-w-3xl">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1 text-xs font-medium text-sky-600 dark:text-sky-300">
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-600/35 bg-amber-500/15 px-3.5 py-1 text-xs font-medium text-amber-900 dark:border-amber-400/35 dark:text-amber-200">
           <Sparkles className="h-3.5 w-3.5" />
           <span>17 Coding Languages · 11 Career Roadmaps · YouTube &amp; HackerRank Links</span>
         </div>
@@ -193,7 +193,7 @@ export function EmptyWorkspace({
                   onClick={() => setTab(t.id)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                     active
-                      ? 'bg-sky-500/15 text-sky-600 border border-sky-400/35 dark:text-sky-300'
+                      ? 'bg-amber-500/20 text-amber-900 border border-amber-600/40 dark:border-amber-400/40 dark:text-amber-200'
                       : 'border border-transparent sc-ink-secondary hover:bg-[var(--surface-muted)] hover:sc-ink'
                   }`}
                 >
@@ -238,7 +238,7 @@ export function EmptyWorkspace({
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-base font-semibold sc-ink transition group-hover:text-sky-500">
+                  <h3 className="mt-3 text-base font-semibold sc-ink transition group-hover:text-amber-500">
                     {track.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed sc-ink-secondary">

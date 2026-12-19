@@ -59,7 +59,7 @@ export function Navbar({
             </span>
             <span className="text-sm font-semibold tracking-tight sc-ink">
               StudyCraft
-              <span className="ml-1 font-medium text-sky-500">AI</span>
+              <span className="ml-1 font-medium text-amber-500">AI</span>
             </span>
           </button>
         </div>
@@ -71,7 +71,7 @@ export function Navbar({
               onClick={onExploreHub}
               className="hidden items-center gap-1.5 rounded-lg border sc-border px-2.5 py-1.5 text-xs font-medium sc-ink-secondary transition hover:border-sky-400/50 hover:sc-ink sm:inline-flex"
             >
-              <Compass className="h-3.5 w-3.5 text-sky-400" />
+              <Compass className="h-3.5 w-3.5 text-amber-500" />
               <span>Roadmaps</span>
             </button>
           )}
@@ -82,7 +82,7 @@ export function Navbar({
             title={scene3D ? 'Pause 3D backdrop' : 'Enable 3D backdrop'}
             className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition sm:inline-flex ${
               scene3D
-                ? 'border-sky-400/35 bg-sky-500/12 text-sky-600 dark:text-sky-300'
+                ? 'border-amber-400/40 bg-amber-500/12 text-amber-600 dark:text-amber-300'
                 : 'sc-border sc-ink-muted hover:sc-ink'
             }`}
           >

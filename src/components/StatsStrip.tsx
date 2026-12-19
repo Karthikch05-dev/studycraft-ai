@@ -49,7 +49,7 @@ export function StatsStrip({ plan }: StatsStripProps) {
 
       <div className="sc-surface-muted mt-4 h-2 w-full overflow-hidden rounded-full">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-sky-400 via-teal-400 to-indigo-400 transition-[width] duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-amber-400 via-rose-400 to-violet-400 transition-[width] duration-300"
           style={{ width: `${s.pct}%` }}
         />
       </div>
